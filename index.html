@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="USIA CHUTE" />
+  <title>USIA CHUTE — KORPASGAT</title>
+
+  <!-- SheetJS untuk Export Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #0a101b;
+      --bg-panel: #111b2b;
+      --bg-card: #152236;
+      --bg-input: #0d1624;
+      --border-dim: #223452;
+      --border-bright: #33507d;
+      --accent-blue: #1d9bf0;
+      --accent-cyan: #38bdf8;
+      --status-s: #10b981;
+      --status-s-bg: rgba(16, 185, 129, 0.16);
+      --status-us: #ef4444;
+      --status-us-bg: rgba(239, 68, 68, 0.16);
+      --accent-amber: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      /* Motif Sarang Lebah (Honeycomb) Taktis */
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(29, 155, 240, 0.12), transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%231e2f4d' stroke-opacity='0.38' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%231e2f4d' stroke-opacity='0.22' stroke-width='1.2'/%3E%3C/svg%3E");
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-group {
+      min-width: 0;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--status-s);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-s);
+      box-shadow: 0 0 8px var(--status-s);
+      animation: pulse 2s infinite;
+    }
+
+    .live-dot.offline {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-top {
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-top:active {
+      transform: scale(0.96);
+    }
+
+    .btn-install {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* CONTROLS */
+    .search-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .select-satuan {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      outline: none;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .filter-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(29, 155, 240, 0.3);
+    }
+
+    .pill-btn.active-s {
+      background: var(--status-s);
+      border-color: var(--status-s);
+      color: #06281e;
+    }
+
+    .pill-btn.active-us {
+      background: var(--status-us);
+      border-color: var(--status-us);
+      color: #ffffff;
+    }
+
+    /* CARDS */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chute-card {
+      background: linear-gradient(145deg, rgba(21, 34, 54, 0.96), rgba(14, 24, 39, 0.98));
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .unit-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .chute-type {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .status-tag.s {
+      background: var(--status-s-bg);
+      color: var(--status-s);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-tag.us {
+      background: var(--status-us-bg);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      font-size: 12px;
+      border-top: 1px solid rgba(34, 52, 82, 0.7);
+      padding-top: 9px;
+    }
+
+    .meta-item {
+      color: var(--text-muted);
+    }
+
+    .meta-item strong {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .meta-item .exp-warn {
+      color: var(--accent-amber);
+    }
+
+    .meta-item .exp-dead {
+      color: #f87171;
+    }
+
+    /* EXPORT & ACTION BAR */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-export {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+    }
+
+    .btn-wa {
+      background: #16a34a;
+    }
+
+    .btn-xlsx {
+      background: #0284c7;
+    }
+
+    /* TABLE REKAP */
+    .table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    th {
+      background: rgba(13, 22, 36, 0.9);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    td.num, th.num {
+      text-align: center;
+    }
+
+    /* PANEL INFO */
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(11, 19, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-dim);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent-cyan);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    /* MODAL EDIT STATUS / KET */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .modal-card h3 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--accent-cyan);
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="title-group">
+      <div class="live-badge">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="liveText">MEMUAT DATA...</span>
+      </div>
+      <div class="app-title">USIA CHUTE — KORPASGAT</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-top" onclick="syncData(true)">SYNC</button>
+      <button class="btn-top btn-install" id="btnInstall" onclick="installPWA()">INSTAL HP</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DATA CHUTE -->
+    <section id="tab-data" class="tab-section active">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Cari SN Utama, SN Cadangan, Jenis Chute, Satuan..."
+        oninput="renderDataTab()"
+      />
+
+      <select id="satuanFilter" class="select-satuan" onchange="renderDataTab()">
+        <option value="ALL">SEMUA SATUAN JAJARAN (0)</option>
+      </select>
+
+      <div class="filter-pills">
+        <button class="pill-btn active" id="pill-ALL" onclick="setStatusFilter('ALL')">SEMUA (0)</button>
+        <button class="pill-btn" id="pill-S" onclick="setStatusFilter('S')">SIAP / S (0)</button>
+        <button class="pill-btn" id="pill-US" onclick="setStatusFilter('US')">RUSAK / US (0)</button>
+      </div>
+
+      <div class="cards-list" id="cardsList"></div>
+    </section>
+
+    <!-- TAB 2: EXPIRED / THN -->
+    <section id="tab-expired" class="tab-section">
+      <select id="yearFilter" class="select-satuan" onchange="renderExpiredTab()">
+        <option value="ALL">SEMUA TAHUN EXPIRED</option>
+      </select>
+
+      <select id="expSatuanFilter" class="select-satuan" onchange="renderExpiredTab()">
+        <option value="ALL">SEMUA SATUAN JAJARAN</option>
+      </select>
+
+      <div class="action-row">
+        <button class="btn-export btn-wa" onclick="copyExpiredWA()">SALIN LAPORAN WA</button>
+        <button class="btn-export btn-xlsx" onclick="exportExpiredExcel()">EXPORT EXCEL</button>
+      </div>
+
+      <div class="cards-list" id="expiredList"></div>
+    </section>
+
+    <!-- TAB 3: REKAP & SYNC -->
+    <section id="tab-rekap" class="tab-section">
+      <div class="action-row">
+        <button class="btn-export btn-wa" onclick="copyRekapWA()">SALIN REKAP WA</button>
+        <button class="btn-export btn-xlsx" onclick="exportRekapExcel()">EXPORT EXCEL</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Satuan / Jenis</th>
+              <th class="num">Total</th>
+              <th class="num">S</th>
+              <th class="num">US</th>
+              <th class="num">Exp &le; <span id="curYearLabel">2026</span></th>
+            </tr>
+          </thead>
+          <tbody id="rekapTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">Koneksi Google Sheets &amp; Apps Script</div>
+        <label class="form-label">URL Web App Google Apps Script</label>
+        <input type="text" id="gasUrlInput" class="search-box" style="margin-bottom:8px;" />
+        <button class="btn-export btn-xlsx" style="width:100%;" onclick="saveGasUrl()">SIMPAN URL &amp; SINKRON ULANG</button>
+        <p id="syncMetaInfo" style="font-size:11px; color:var(--text-muted); margin-top:8px;"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL UPDATE STATUS / KET -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-card">
+      <h3 id="modalTitle">Update Status Chute</h3>
+      <div class="modal-sub" id="modalSub">SN Utama: -</div>
+
+      <label class="form-label">Status Kesiapan</label>
+      <select id="modalStatus" class="select-satuan">
+        <option value="S">S / SIAP</option>
+        <option value="US">US / RUSAK</option>
+      </select>
+
+      <label class="form-label">Keterangan</label>
+      <input type="text" id="modalKet" class="search-box" placeholder="Masukkan keterangan..." />
+
+      <div class="modal-actions">
+        <button style="background:#334155; color:#fff;" onclick="closeModal()">BATAL</button>
+        <button style="background:var(--accent-blue); color:#fff;" onclick="saveRowUpdate()">SIMPAN SYNC</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-data" onclick="switchTab('data')">
+      <span class="nav-icon">&#9776;</span>
+      <span>DATA CHUTE</span>
+    </button>
+    <button class="nav-item" id="nav-expired" onclick="switchTab('expired')">
+      <span class="nav-icon">&#128197;</span>
+      <span>EXPIRED / THN</span>
+    </button>
+    <button class="nav-item" id="nav-rekap" onclick="switchTab('rekap')">
+      <span class="nav-icon">&#128202;</span>
+      <span>REKAP &amp; SYNC</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Konfigurasi Default Google Sheet & Apps Script KORPASGAT
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwKgqvSQ3NA6GmAEqgFeTYv3lmpa47EDv1B5-XPcRO3pX1-RaXEA6P6fja1OtleNOogNw/exec";
+    const SHEET_ID = "1XrC0dZr8yVikyBVGDihf4U2OthmhS_dwaLletOKUsnU";
+    const STORAGE_KEY_DATA = "korpasgat_chute_cache_v1";
+    const STORAGE_KEY_URL = "korpasgat_chute_gas_url_v1";
+    const CURRENT_YEAR = new Date().getFullYear();
+
+    let allRows = [];
+    let statusFilter = "ALL";
+    let editingRowIndex = null;
+    let deferredPrompt = null;
+
+    document.getElementById("curYearLabel").textContent = CURRENT_YEAR;
+
+    // Setup Manifest PWA secara dinamis agar tunggal 1 file index.html
+    (function setupDynamicPWA() {
+      const manifest = {
+        name: "USIA CHUTE — KORPASGAT",
+        short_name: "USIA CHUTE",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0a101b",
+        theme_color: "#0b1320",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230b1320'/%3E%3Cpath d='M36 78 C36 36, 156 36, 156 78 Z' fill='%231d9bf0'/%3E%3Cline x1='36' y1='78' x2='96' y2='146' stroke='%2338bdf8' stroke-width='5'/%3E%3Cline x1='156' y1='78' x2='96' y2='146' stroke='%2338bdf8' stroke-width='5'/%3E%3Cline x1='96' y1='78' x2='96' y2='146' stroke='%2338bdf8' stroke-width='5'/%3E%3Crect x='82' y='142' width='28' height='20' rx='4' fill='%2310b981'/%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        showToast("Buka menu browser (⋮) lalu pilih 'Tambahkan ke Layar Utama'");
+      }
+    }
+
+    function getGasUrl() {
+      return localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_GAS_URL;
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById("gasUrlInput").value.trim();
+      if (!val) return showToast("URL tidak boleh kosong");
+      localStorage.setItem(STORAGE_KEY_URL, val);
+      syncData(true);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    // Normalisasi baris dari berbagai format respon GAS / GViz
+    function normalizeRow(raw, idx) {
+      const getVal = (keys) => {
+        for (const k of keys) {
+          for (const rk of Object.keys(raw)) {
+            if (rk.trim().toLowerCase() === k.toLowerCase()) {
+              const v = raw[rk];
+              if (v !== null && v !== undefined && String(v).trim() !== "") return String(v).trim();
+            }
+          }
+        }
+        return "";
+      };
+
+      const satuan = getVal(["satuan", "satjar", "satuan jajaran", "unit", "kesatuan"]) || "TANPA SATUAN";
+      const jenis = getVal(["jenis chute", "jenis", "tipe", "type", "nama barang", "materiil", "chute"]) || "-";
+      const snUtama = getVal(["sn utama", "no seri utama", "sn_utama", "sn"]) || "-";
+      const snCad = getVal(["sn cadangan", "sn cad", "no seri cadangan", "sn_cad"]) || "-";
+      const thnBuat = getVal(["thn buat", "tahun buat", "thn_buat", "tahun"]) || "-";
+      const loncatan = getVal(["loncatan", "jml loncatan", "jump", "pemakaian"]) || "-";
+      const expired = getVal(["expired", "thn expired", "tahun expired", "exp", "masa pakai"]) || "-";
+      const ket = getVal(["ket", "keterangan", "catatan", "remark"]) || "-";
+      const rawStatus = getVal(["status", "kondisi", "s/us", "siap/rusak"]).toUpperCase();
+
+      const isUS = rawStatus === "US" || rawStatus.includes("RUSAK") || rawStatus === "TIDAK SIAP";
+      const status = isUS ? "US" : "S";
+
+      return {
+        _idx: raw._row || raw.row || idx + 2,
+        satuan: satuan.toUpperCase(),
+        jenis: jenis.toUpperCase(),
+        snUtama,
+        snCad,
+        thnBuat,
+        loncatan,
+        expired,
+        ket,
+        status
+      };
+    }
+
+    async function fetchFromGVizFallback() {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+      const res = await fetch(url);
+      const text = await res.text();
+      const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+      const parsed = JSON.parse(jsonStr);
+      const cols = parsed.table.cols.map((c, i) => (c.label || c.id || `col_${i}`).trim());
+      return parsed.table.rows.map((r, rIdx) => {
+        const obj = { _row: rIdx + 2 };
+        (r.c || []).forEach((cell, cIdx) => {
+          obj[cols[cIdx]] = cell ? (cell.f || cell.v || "") : "";
+        });
+        return obj;
+      });
+    }
+
+    async function syncData(manual = false) {
+      const dot = document.getElementById("liveDot");
+      const liveText = document.getElementById("liveText");
+      if (manual) showToast("Menyinkronkan data Google Sheets...");
+
+      try {
+        let rowsRaw = null;
+        const gasUrl = getGasUrl();
+
+        try {
+          const resp = await fetch(gasUrl + (gasUrl.includes("?") ? "&" : "?") + "action=read&t=" + Date.now());
+          const json = await resp.json();
+          if (Array.isArray(json)) rowsRaw = json;
+          else if (Array.isArray(json.data)) rowsRaw = json.data;
+          else if (Array.isArray(json.rows)) rowsRaw = json.rows;
+        } catch (errGas) {
+          rowsRaw = await fetchFromGVizFallback();
+        }
+
+        if (!rowsRaw || !rowsRaw.length) {
+          rowsRaw = await fetchFromGVizFallback();
+        }
+
+        allRows = rowsRaw
+          .map((r, i) => normalizeRow(r, i))
+          .filter(r => r.jenis !== "-" || r.snUtama !== "-");
+
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify({
+          updatedAt: new Date().toLocaleString("id-ID"),
+          rows: allRows
+        }));
+
+        dot.classList.remove("offline");
+        liveText.textContent = `LIVE • ${allRows.length} UNIT`;
+        document.getElementById("syncMetaInfo").textContent =
+          `Terakhir sinkron: ${new Date().toLocaleString("id-ID")} (${allRows.length} unit terbaca)`;
+
+        populateDropdowns();
+        renderAll();
+        if (manual) showToast(`Sinkron berhasil: ${allRows.length} unit`);
+      } catch (e) {
+        dot.classList.add("offline");
+        const cached = localStorage.getItem(STORAGE_KEY_DATA);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          allRows = parsed.rows || [];
+          liveText.textContent = `CACHE • ${allRows.length} UNIT`;
+          document.getElementById("syncMetaInfo").textContent = `Mode offline (cache ${parsed.updatedAt})`;
+          populateDropdowns();
+          renderAll();
+        } else {
+          liveText.textContent = "GAGAL MEMUAT";
+        }
+        if (manual) showToast("Gagal terhubung, menampilkan data terakhir");
+      }
+    }
+
+    function populateDropdowns() {
+      const units = [...new Set(allRows.map(r => r.satuan))].sort();
+      const satuanSel = document.getElementById("satuanFilter");
+      const expSatuanSel = document.getElementById("expSatuanFilter");
+      const prevUnit = satuanSel.value;
+
+      satuanSel.innerHTML = `<option value="ALL">SEMUA SATUAN JAJARAN (${units.length})</option>` +
+        units.map(u => {
+          const cnt = allRows.filter(r => r.satuan === u).length;
+          return `<option value="${escapeHtml(u)}">${escapeHtml(u)} (${cnt})</option>`;
+        }).join("");
+
+      expSatuanSel.innerHTML = `<option value="ALL">SEMUA SATUAN JAJARAN (${units.length})</option>` +
+        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+
+      if (units.includes(prevUnit)) satuanSel.value = prevUnit;
+
+      const years = [...new Set(allRows.map(r => r.expired).filter(y => /^\d{4}$/.test(y)))].sort();
+      const yearSel = document.getElementById("yearFilter");
+      const prevYear = yearSel.value;
+      yearSel.innerHTML = `<option value="ALL">SEMUA TAHUN EXPIRED (${years.length} THN)</option>` +
+        years.map(y => {
+          const cnt = allRows.filter(r => r.expired === y).length;
+          return `<option value="${y}">EXPIRED TAHUN ${y} (${cnt} UNIT)</option>`;
+        }).join("");
+      if (years.includes(prevYear)) yearSel.value = prevYear;
+    }
+
+    function setStatusFilter(st) {
+      statusFilter = st;
+      renderDataTab();
+    }
+
+    function renderAll() {
+      renderDataTab();
+      renderExpiredTab();
+      renderRekapTab();
+    }
+
+    function renderDataTab() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const unit = document.getElementById("satuanFilter").value;
+
+      const unitMatched = allRows.filter(r => {
+        const matchUnit = unit === "ALL" || r.satuan === unit;
+        const matchSearch = !q ||
+          r.snUtama.toLowerCase().includes(q) ||
+          r.snCad.toLowerCase().includes(q) ||
+          r.jenis.toLowerCase().includes(q) ||
+          r.satuan.toLowerCase().includes(q);
+        return matchUnit && matchSearch;
+      });
+
+      const countAll = unitMatched.length;
+      const countS = unitMatched.filter(r => r.status === "S").length;
+      const countUS = unitMatched.filter(r => r.status === "US").length;
+
+      const pAll = document.getElementById("pill-ALL");
+      const pS = document.getElementById("pill-S");
+      const pUS = document.getElementById("pill-US");
+
+      pAll.textContent = `SEMUA (${countAll})`;
+      pS.textContent = `SIAP / S (${countS})`;
+      pUS.textContent = `RUSAK / US (${countUS})`;
+
+      pAll.className = "pill-btn" + (statusFilter === "ALL" ? " active" : "");
+      pS.className = "pill-btn" + (statusFilter === "S" ? " active-s" : "");
+      pUS.className = "pill-btn" + (statusFilter === "US" ? " active-us" : "");
+
+      const finalRows = unitMatched.filter(r => statusFilter === "ALL" || r.status === statusFilter);
+      const listEl = document.getElementById("cardsList");
+
+      if (!finalRows.length) {
+        listEl.innerHTML = `<div class="panel-box" style="text-align:center;color:var(--text-muted);">Tidak ada data parasut yang sesuai filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = finalRows.map((r) => buildCardHtml(r)).join("");
+    }
+
+    function buildCardHtml(r) {
+      const expNum = parseInt(r.expired, 10);
+      let expClass = "exp-warn";
+      if (!isNaN(expNum) && expNum <= CURRENT_YEAR) expClass = "exp-dead";
+
+      const stLabel = r.status === "S" ? "S / SIAP" : "US / RUSAK";
+      const stClass = r.status === "S" ? "s" : "us";
+
+      return `
+        <div class="chute-card">
+          <div class="card-top">
+            <div>
+              <div class="unit-label">${escapeHtml(r.satuan)}</div>
+              <div class="chute-type">${escapeHtml(r.jenis)}</div>
+            </div>
+            <span class="status-tag ${stClass}" onclick="openEditModal(${r._idx})" title="Ketuk untuk ubah status">${stLabel}</span>
+          </div>
+          <div class="card-grid">
+            <div class="meta-item">SN Utama: <strong>${escapeHtml(r.snUtama)}</strong></div>
+            <div class="meta-item">SN Cad: <strong>${escapeHtml(r.snCad)}</strong></div>
+            <div class="meta-item">Thn Buat: <strong>${escapeHtml(r.thnBuat)}</strong></div>
+            <div class="meta-item">Loncatan: <strong>${escapeHtml(r.loncatan)}</strong></div>
+            <div class="meta-item">Expired: <strong class="${expClass}">${escapeHtml(r.expired)}</strong></div>
+            <div class="meta-item">Ket: <strong>${escapeHtml(r.ket)}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getFilteredExpiredRows() {
+      const yr = document.getElementById("yearFilter").value;
+      const unit = document.getElementById("expSatuanFilter").value;
+      return allRows.filter(r => {
+        const matchYear = yr === "ALL" ? /^\d{4}$/.test(r.expired) : r.expired === yr;
+        const matchUnit = unit === "ALL" || r.satuan === unit;
+        return matchYear && matchUnit;
+      });
+    }
+
+    function renderExpiredTab() {
+      const rows = getFilteredExpiredRows();
+      const container = document.getElementById("expiredList");
+      if (!rows.length) {
+        container.innerHTML = `<div class="panel-box" style="text-align:center;color:var(--text-muted);">Tidak ada data pada tahun tersebut.</div>`;
+        return;
+      }
+      container.innerHTML = rows.map(r => buildCardHtml(r)).join("");
+    }
+
+    function renderRekapTab() {
+      const units = [...new Set(allRows.map(r => r.satuan))].sort();
+      const tbody = document.getElementById("rekapTableBody");
+
+      let grandTotal = 0, grandS = 0, grandUS = 0, grandExp = 0;
+
+      const html = units.map(u => {
+        const uRows = allRows.filter(r => r.satuan === u);
+        const tot = uRows.length;
+        const s = uRows.filter(r => r.status === "S").length;
+        const us = uRows.filter(r => r.status === "US").length;
+        const exp = uRows.filter(r => {
+          const y = parseInt(r.expired, 10);
+          return !isNaN(y) && y <= CURRENT_YEAR;
+        }).length;
+
+        grandTotal += tot;
+        grandS += s;
+        grandUS += us;
+        grandExp += exp;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(u)}</strong></td>
+            <td class="num">${tot}</td>
+            <td class="num" style="color:var(--status-s);font-weight:700;">${s}</td>
+            <td class="num" style="color:#f87171;font-weight:700;">${us}</td>
+            <td class="num" style="color:var(--accent-amber);font-weight:700;">${exp}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = html + `
+        <tr style="background:rgba(29,155,240,0.12);font-weight:800;">
+          <td>TOTAL KESELURUHAN</td>
+          <td class="num">${grandTotal}</td>
+          <td class="num" style="color:var(--status-s);">${grandS}</td>
+          <td class="num" style="color:#f87171;">${grandUS}</td>
+          <td class="num" style="color:var(--accent-amber);">${grandExp}</td>
+        </tr>
+      `;
+    }
+
+    // Laporan WA Expired (menampilkan tahun expired & jenis parasut per satuan)
+    function copyExpiredWA() {
+      const rows = getFilteredExpiredRows();
+      const yr = document.getElementById("yearFilter").value;
+      const title = yr === "ALL" ? "DATA EXPIRED CHUTE KORPASGAT" : `DATA EXPIRED CHUTE THN ${yr} — KORPASGAT`;
+
+      const byUnit = {};
+      rows.forEach(r => {
+        if (!byUnit[r.satuan]) byUnit[r.satuan] = {};
+        const key = `${r.jenis} (Exp ${r.expired})`;
+        byUnit[r.satuan][key] = (byUnit[r.satuan][key] || 0) + 1;
+      });
+
+      let text = `*${title}*\nTotal: ${rows.length} Unit\n\n`;
+      Object.keys(byUnit).sort().forEach((u, i) => {
+        text += `*${i + 1}. ${u}*\n`;
+        Object.entries(byUnit[u]).forEach(([k, v]) => {
+          text += `   - ${k}: ${v} unit\n`;
+        });
+      });
+
+      navigator.clipboard.writeText(text.trim());
+      showToast("Laporan Expired disalin untuk WhatsApp");
+    }
+
+    function exportExpiredExcel() {
+      const rows = getFilteredExpiredRows().map((r, i) => ({
+        No: i + 1,
+        Satuan: r.satuan,
+        "Jenis Chute": r.jenis,
+        "SN Utama": r.snUtama,
+        "SN Cadangan": r.snCad,
+        "Thn Buat": r.thnBuat,
+        Loncatan: r.loncatan,
+        Expired: r.expired,
+        Status: r.status,
+        Keterangan: r.ket
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Expired_Chute");
+      XLSX.writeFile(wb, `Expired_Chute_Korpasgat_${Date.now()}.xlsx`);
+    }
+
+    function copyRekapWA() {
+      const units = [...new Set(allRows.map(r => r.satuan))].sort();
+      let text = `*REKAPITULASI CHUTE KORPASGAT*\nTotal: ${allRows.length} Unit\n\n`;
+      units.forEach((u, i) => {
+        const uRows = allRows.filter(r => r.satuan === u);
+        const s = uRows.filter(r => r.status === "S").length;
+        const us = uRows.filter(r => r.status === "US").length;
+        const exp = uRows.filter(r => parseInt(r.expired, 10) <= CURRENT_YEAR).length;
+        text += `${i + 1}. *${u}*: Total ${uRows.length} (S: ${s} | US: ${us} | Exp: ${exp})\n`;
+      });
+      navigator.clipboard.writeText(text.trim());
+      showToast("Rekapitulasi disalin untuk WhatsApp");
+    }
+
+    function exportRekapExcel() {
+      const units = [...new Set(allRows.map(r => r.satuan))].sort();
+      const summary = units.map((u, i) => {
+        const uRows = allRows.filter(r => r.satuan === u);
+        return {
+          No: i + 1,
+          Satuan: u,
+          Total: uRows.length,
+          "Siap (S)": uRows.filter(r => r.status === "S").length,
+          "Rusak (US)": uRows.filter(r => r.status === "US").length,
+          [`Expired <= ${CURRENT_YEAR}`]: uRows.filter(r => parseInt(r.expired, 10) <= CURRENT_YEAR).length
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(summary);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Rekap_Satuan");
+      XLSX.writeFile(wb, `Rekap_Chute_Korpasgat_${Date.now()}.xlsx`);
+    }
+
+    // Two-Way Sync Update Status & Keterangan
+    function openEditModal(rowIdx) {
+      const item = allRows.find(r => r._idx === rowIdx);
+      if (!item) return;
+      editingRowIndex = rowIdx;
+      document.getElementById("modalTitle").textContent = `${item.satuan} — ${item.jenis}`;
+      document.getElementById("modalSub").textContent = `SN Utama: ${item.snUtama} | SN Cad: ${item.snCad}`;
+      document.getElementById("modalStatus").value = item.status;
+      document.getElementById("modalKet").value = item.ket === "-" ? "" : item.ket;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+      editingRowIndex = null;
+    }
+
+    async function saveRowUpdate() {
+      if (editingRowIndex === null) return;
+      const item = allRows.find(r => r._idx === editingRowIndex);
+      if (!item) return;
+
+      const newStatus = document.getElementById("modalStatus").value;
+      const newKet = document.getElementById("modalKet").value.trim() || "-";
+
+      item.status = newStatus;
+      item.ket = newKet;
+      closeModal();
+      renderAll();
+      showToast("Menyimpan perubahan ke Google Sheets...");
+
+      try {
+        await fetch(getGasUrl(), {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "update",
+            row: item._idx,
+            snUtama: item.snUtama,
+            status: newStatus,
+            ket: newKet
+          })
+        });
+        showToast("Perubahan terkirim ke Google Sheets");
+      } catch (e) {
+        showToast("Tersimpan lokal, cek koneksi untuk sinkron");
+      }
+    }
+
+    function switchTab(tab) {
+      ["data", "expired", "rekap"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Inisialisasi Awal
+    document.getElementById("gasUrlInput").value = getGasUrl();
+    const initialCache = localStorage.getItem(STORAGE_KEY_DATA);
+    if (initialCache) {
+      try {
+        const parsed = JSON.parse(initialCache);
+        allRows = parsed.rows || [];
+        populateDropdowns();
+        renderAll();
+      } catch (_) {}
+    }
+    syncData(false);
+  </script>
+</body>
+</html>
