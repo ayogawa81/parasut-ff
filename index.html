@@ -3,1158 +3,1793 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1320" />
+  <meta name="theme-color" content="#0B1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="USIA CHUTE" />
+  <link id="dynamicManifest" rel="manifest" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
   <title>USIA CHUTE — KORPASGAT</title>
+  <script>
+    // Injeksi Manifest Data-URI & Ikon langsung sebelum halaman selesai dimuat
+    // sehingga 1 file index.html saja langsung valid diinstal di Chrome Android / Netlify
+    (function () {
+      var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
+        '<rect width="512" height="512" rx="96" fill="#0B1120"/>' +
+        '<rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#0EA5E9" stroke-width="18"/>' +
+        '<path d="M112 240a144 144 0 0 1 288 0Z" fill="#0EA5E9"/>' +
+        '<path d="M112 240L256 384L400 240M184 240L256 384L328 240" stroke="#F8FAFC" stroke-width="12" fill="none"/>' +
+        '<rect x="224" y="372" width="64" height="48" rx="10" fill="#10B981"/>' +
+        '</svg>';
+      var iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
 
-  <!-- SheetJS untuk Export Excel -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+      var manifest = {
+        name: "USIA CHUTE — KORPASGAT",
+        short_name: "USIA CHUTE",
+        description: "Monitoring Usia Chute & Kondisi Parasut Korpasgat",
+        start_url: window.location.origin + "/",
+        scope: window.location.origin + "/",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0B1120",
+        theme_color: "#0B1120",
+        icons: [
+          { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+          { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+        ]
+      };
 
+      var manifestEl = document.getElementById("dynamicManifest");
+      if (manifestEl) {
+        manifestEl.setAttribute("href", "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest)));
+      }
+      var appleEl = document.getElementById("appleTouchIcon");
+      if (appleEl) {
+        appleEl.setAttribute("href", iconDataUrl);
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-base: #0a101b;
-      --bg-panel: #111b2b;
-      --bg-card: #152236;
-      --bg-input: #0d1624;
-      --border-dim: #223452;
-      --border-bright: #33507d;
-      --accent-blue: #1d9bf0;
-      --accent-cyan: #38bdf8;
-      --status-s: #10b981;
-      --status-s-bg: rgba(16, 185, 129, 0.16);
-      --status-us: #ef4444;
-      --status-us-bg: rgba(239, 68, 68, 0.16);
-      --accent-amber: #f59e0b;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-base);
-      /* Motif Sarang Lebah (Honeycomb) Taktis */
+      background-color: #0C131D;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(29, 155, 240, 0.12), transparent 60%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%231e2f4d' stroke-opacity='0.38' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%231e2f4d' stroke-opacity='0.22' stroke-width='1.2'/%3E%3C/svg%3E");
-      color: var(--text-main);
-      min-height: 100vh;
-      padding-bottom: 84px;
-      overflow-x: hidden;
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%2338BDF8' stroke-opacity='0.055' stroke-width='1.1'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(56, 82, 66, 0.24) 0%, transparent 52%),
+        linear-gradient(180deg, #0E1726 0%, #0A1019 55%, #0D1518 100%);
+      background-attachment: fixed;
+      color: #F1F5F9;
     }
-
-    /* HEADER */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(11, 19, 32, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-dim);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .tactical-card {
+      background: linear-gradient(145deg, rgba(21, 32, 48, 0.92), rgba(15, 23, 36, 0.96));
+      box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
     }
-
-    .title-group {
-      min-width: 0;
-    }
-
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      color: var(--status-s);
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--status-s);
-      box-shadow: 0 0 8px var(--status-s);
-      animation: pulse 2s infinite;
-    }
-
-    .live-dot.offline {
-      background: var(--accent-amber);
-      box-shadow: 0 0 8px var(--accent-amber);
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    .app-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-top {
-      border: 1px solid var(--border-bright);
-      background: var(--bg-card);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 7px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      letter-spacing: 0.4px;
-      transition: all 0.15s ease;
-    }
-
-    .btn-top:active {
-      transform: scale(0.96);
-    }
-
-    .btn-install {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #fff;
-    }
-
-    /* CONTAINER */
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 12px 14px;
-    }
-
-    /* CONTROLS */
-    .search-box {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-dim);
-      border-radius: 10px;
-      padding: 11px 14px;
-      color: var(--text-main);
-      font-size: 13px;
-      outline: none;
-      margin-bottom: 10px;
-    }
-
-    .search-box:focus {
-      border-color: var(--accent-blue);
-    }
-
-    .select-satuan {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-dim);
-      border-radius: 10px;
-      padding: 11px 12px;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      outline: none;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-
-    .filter-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .pill-btn {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      color: var(--text-muted);
-      border-radius: 10px;
-      padding: 10px 6px;
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .pill-btn.active {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(29, 155, 240, 0.3);
-    }
-
-    .pill-btn.active-s {
-      background: var(--status-s);
-      border-color: var(--status-s);
-      color: #06281e;
-    }
-
-    .pill-btn.active-us {
-      background: var(--status-us);
-      border-color: var(--status-us);
-      color: #ffffff;
-    }
-
-    /* CARDS */
-    .cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .chute-card {
-      background: linear-gradient(145deg, rgba(21, 34, 54, 0.96), rgba(14, 24, 39, 0.98));
-      border: 1px solid var(--border-dim);
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .unit-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--accent-cyan);
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-
-    .chute-type {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.3px;
-    }
-
-    .status-tag {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .status-tag.s {
-      background: var(--status-s-bg);
-      color: var(--status-s);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .status-tag.us {
-      background: var(--status-us-bg);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px 12px;
-      font-size: 12px;
-      border-top: 1px solid rgba(34, 52, 82, 0.7);
-      padding-top: 9px;
-    }
-
-    .meta-item {
-      color: var(--text-muted);
-    }
-
-    .meta-item strong {
-      color: #f8fafc;
-      font-weight: 700;
-    }
-
-    .meta-item .exp-warn {
-      color: var(--accent-amber);
-    }
-
-    .meta-item .exp-dead {
-      color: #f87171;
-    }
-
-    /* EXPORT & ACTION BAR */
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .btn-export {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: #fff;
-    }
-
-    .btn-wa {
-      background: #16a34a;
-    }
-
-    .btn-xlsx {
-      background: #0284c7;
-    }
-
-    /* TABLE REKAP */
-    .table-wrap {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 12px;
-      overflow-x: auto;
-      margin-bottom: 14px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th, td {
-      padding: 10px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-dim);
-    }
-
-    th {
-      background: rgba(13, 22, 36, 0.9);
-      color: var(--accent-cyan);
-      font-weight: 800;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-
-    td.num, th.num {
-      text-align: center;
-    }
-
-    /* PANEL INFO */
-    .panel-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .panel-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent-cyan);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-
-    /* BOTTOM NAV */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 60;
-      background: rgba(11, 19, 32, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border-dim);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    }
-
-    .nav-item {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-    }
-
-    .nav-item.active {
-      color: var(--accent-cyan);
-    }
-
-    .nav-icon {
-      font-size: 16px;
-      line-height: 1;
-    }
-
-    .tab-section {
-      display: none;
-    }
-
-    .tab-section.active {
-      display: block;
-    }
-
-    /* MODAL EDIT STATUS / KET */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-bright);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .modal-card h3 {
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-
-    .modal-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      margin-bottom: 5px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .modal-actions button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 12px;
-      border: none;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--accent-cyan);
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 700;
-      z-index: 120;
-      display: none;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0C131D; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
-<body>
+<body class="min-h-screen text-[#F1F5F9] pb-16 antialiased">
 
-  <!-- HEADER -->
-  <header class="app-header">
-    <div class="title-group">
-      <div class="live-badge">
-        <span class="live-dot" id="liveDot"></span>
-        <span id="liveText">MEMUAT DATA...</span>
+  <!-- TOP STICKY HEADER + TOP NAVIGATION TABS (AMAN DARI BADGE NETLIFY) -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-[#0D1623]/95 via-[#13202E]/95 to-[#152424]/95 backdrop-blur-md border-b-2 border-[#0EA5E9] shadow-xl">
+    <div class="max-w-2xl mx-auto px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 text-[10px] font-black tracking-wider text-[#94A3B8] uppercase">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+          <span id="syncText" class="truncate">MENGHUBUNGKAN...</span>
+        </div>
+        <h1 class="text-sm sm:text-base font-black text-white tracking-tight truncate">
+          USIA CHUTE — KORPASGAT
+        </h1>
       </div>
-      <div class="app-title">USIA CHUTE — KORPASGAT</div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="syncNow(false)"
+          class="px-3 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-xs font-black text-white active:scale-95 transition">
+          SYNC
+        </button>
+        <button type="button" id="btnInstall" onclick="openInstallGuide()"
+          class="px-3 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-xs font-black text-[#04131E] active:scale-95 transition">
+          INSTAL HP
+        </button>
+      </div>
     </div>
-    <div class="header-actions">
-      <button class="btn-top" onclick="syncData(true)">SYNC</button>
-      <button class="btn-top btn-install" id="btnInstall" onclick="installPWA()">INSTAL HP</button>
-    </div>
+
+    <!-- TOP TAB NAVIGATION BAR -->
+    <nav class="max-w-2xl mx-auto px-3.5 pb-2">
+      <div class="grid grid-cols-3 gap-1.5 bg-[#090D16]/90 p-1 rounded-xl border border-[#1E293B]">
+        <button type="button" onclick="switchTab('tabData', this)"
+          class="nav-btn py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 text-[11px] font-black text-[#04131E] bg-[#0EA5E9] transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>DATA CHUTE</span>
+        </button>
+        <button type="button" onclick="switchTab('tabExpired', this)"
+          class="nav-btn py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 text-[11px] font-black text-[#94A3B8] hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>EXPIRED / THN</span>
+        </button>
+        <button type="button" onclick="switchTab('tabRekap', this)"
+          class="nav-btn py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 text-[11px] font-black text-[#94A3B8] hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>REKAP & SYNC</span>
+        </button>
+      </div>
+    </nav>
   </header>
 
-  <main class="container">
-    <!-- TAB 1: DATA CHUTE -->
-    <section id="tab-data" class="tab-section active">
-      <input
-        type="text"
-        id="searchInput"
-        class="search-box"
-        placeholder="Cari SN Utama, SN Cadangan, Jenis Chute, Satuan..."
-        oninput="renderDataTab()"
-      />
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold shadow-2xl border transition-all"></div>
 
-      <select id="satuanFilter" class="select-satuan" onchange="renderDataTab()">
-        <option value="ALL">SEMUA SATUAN JAJARAN (0)</option>
-      </select>
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-2xl mx-auto px-3.5 pt-4">
 
-      <div class="filter-pills">
-        <button class="pill-btn active" id="pill-ALL" onclick="setStatusFilter('ALL')">SEMUA (0)</button>
-        <button class="pill-btn" id="pill-S" onclick="setStatusFilter('S')">SIAP / S (0)</button>
-        <button class="pill-btn" id="pill-US" onclick="setStatusFilter('US')">RUSAK / US (0)</button>
+    <!-- BANNER PERINGATAN JIKA MASIH DATA CONTOH / BELUM TERHUBUNG LIVE -->
+    <div id="demoWarningBanner" class="hidden mb-3 bg-[#EF4444]/15 border-2 border-[#EF4444] rounded-2xl p-3.5 space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-xs font-black text-[#FCA5A5] uppercase tracking-wide">
+          HUBUNGKAN URL GOOGLE APPS SCRIPT ANDA UNTUK DATA LIVE (431 UNIT)
+        </div>
+        <button type="button" onclick="syncNow(false)" class="px-2.5 py-1 rounded-lg bg-[#EF4444] text-white font-black text-[11px] uppercase shrink-0">
+          COBA LAGI
+        </button>
+      </div>
+      <p id="diagnosticDetailText" class="text-[11px] text-[#FECACA] leading-relaxed">
+        Tempel link Web App Google Apps Script (<code>https://script.google.com/macros/s/.../exec</code>) milik Anda di bawah ini lalu tekan <strong>HUBUNGKAN</strong>:
+      </p>
+      <div class="flex gap-2">
+        <input type="url" id="quickBannerScriptUrl" placeholder="Tempel URL https://script.google.com/macros/s/.../exec"
+          class="flex-1 bg-[#090D16] border border-[#EF4444]/60 focus:border-[#0EA5E9] rounded-xl px-3 py-2 text-xs font-semibold text-white outline-none" />
+        <button type="button" onclick="saveBannerScriptUrl()"
+          class="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-[#032216] font-black text-xs uppercase shrink-0">
+          HUBUNGKAN
+        </button>
+      </div>
+      <div class="pt-0.5 flex items-center justify-between">
+        <a id="testScriptLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-block text-[11px] font-extrabold text-[#38BDF8] underline">
+          Buka & Uji URL Apps Script di Tab Baru →
+        </a>
+        <span class="text-[10px] text-[#FCA5A5] font-bold">Akses: Siapa saja (Anyone)</span>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: DATA CHUTE ==================== -->
+    <section id="tabData" class="space-y-3">
+      <div class="space-y-2">
+        <input type="search" id="searchInput" oninput="renderList()"
+          placeholder="Cari SN Utama, SN Cadangan, Jenis Chute, Satuan..."
+          class="w-full bg-[#111827] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder-[#64748B] outline-none" />
+        <select id="unitFilter" onchange="renderList()"
+          class="w-full bg-[#111827] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+          <option value="">SEMUA SATUAN JAJARAN</option>
+        </select>
       </div>
 
-      <div class="cards-list" id="cardsList"></div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="setStatusFilter('ALL', this)"
+          class="pill py-2.5 px-2 rounded-xl text-xs font-black border bg-[#0EA5E9] text-[#04131E] border-[#0EA5E9] transition">
+          SEMUA (<span id="cntAll">0</span>)
+        </button>
+        <button type="button" onclick="setStatusFilter('S', this)"
+          class="pill py-2.5 px-2 rounded-xl text-xs font-black border bg-[#111827] text-[#94A3B8] border-[#334155] transition">
+          SIAP / S (<span id="cntS">0</span>)
+        </button>
+        <button type="button" onclick="setStatusFilter('US', this)"
+          class="pill py-2.5 px-2 rounded-xl text-xs font-black border bg-[#111827] text-[#94A3B8] border-[#334155] transition">
+          RUSAK / US (<span id="cntUS">0</span>)
+        </button>
+      </div>
+
+      <div id="listContainer" class="space-y-2.5 pt-1"></div>
     </section>
 
-    <!-- TAB 2: EXPIRED / THN -->
-    <section id="tab-expired" class="tab-section">
-      <select id="yearFilter" class="select-satuan" onchange="renderExpiredTab()">
-        <option value="ALL">SEMUA TAHUN EXPIRED</option>
-      </select>
+    <!-- ==================== TAB 2: EXPIRED PER TAHUN ==================== -->
+    <section id="tabExpired" class="hidden space-y-3.5">
+      <div class="tactical-card border border-[#334155] rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-[#F59E0B] uppercase tracking-wide">FILTER EXPIRED PER TAHUN</h2>
+          <span class="text-[11px] font-bold text-[#94A3B8]">Pilih Tahun</span>
+        </div>
 
-      <select id="expSatuanFilter" class="select-satuan" onchange="renderExpiredTab()">
-        <option value="ALL">SEMUA SATUAN JAJARAN</option>
-      </select>
+        <select id="expiredUnitFilter" onchange="renderExpiredTab()"
+          class="w-full bg-[#090D16] border border-[#334155] focus:border-[#F59E0B] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+          <option value="">SEMUA SATUAN JAJARAN</option>
+        </select>
 
-      <div class="action-row">
-        <button class="btn-export btn-wa" onclick="copyExpiredWA()">SALIN LAPORAN WA</button>
-        <button class="btn-export btn-xlsx" onclick="exportExpiredExcel()">EXPORT EXCEL</button>
+        <div id="expiredYearPills" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-2.5 text-center">
+            <div id="expStatTotal" class="text-xl font-black text-[#F59E0B]">0</div>
+            <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase">TOTAL EXP</div>
+          </div>
+          <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-2.5 text-center">
+            <div id="expStatS" class="text-xl font-black text-[#10B981]">0</div>
+            <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase">KONDISI S</div>
+          </div>
+          <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-2.5 text-center">
+            <div id="expStatUS" class="text-xl font-black text-[#EF4444]">0</div>
+            <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase">KONDISI US</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="exportExpiredExcel()"
+            class="py-2.5 px-3 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-xs font-black text-white uppercase tracking-wide active:scale-95 transition">
+            CETAK EXCEL (.XLS)
+          </button>
+          <button type="button" onclick="sendExpiredWhatsApp()"
+            class="py-2.5 px-3 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-xs font-black text-[#032216] uppercase tracking-wide active:scale-95 transition">
+            KIRIM WA EXPIRED
+          </button>
+        </div>
       </div>
 
-      <div class="cards-list" id="expiredList"></div>
+      <div id="expiredListContainer" class="space-y-2.5"></div>
     </section>
 
-    <!-- TAB 3: REKAP & SYNC -->
-    <section id="tab-rekap" class="tab-section">
-      <div class="action-row">
-        <button class="btn-export btn-wa" onclick="copyRekapWA()">SALIN REKAP WA</button>
-        <button class="btn-export btn-xlsx" onclick="exportRekapExcel()">EXPORT EXCEL</button>
+    <!-- ==================== TAB 3: REKAP & SYNC ==================== -->
+    <section id="tabRekap" class="hidden space-y-3.5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="tactical-card border border-[#334155] rounded-2xl p-3 text-center">
+          <div id="statTotal" class="text-2xl font-black text-white">0</div>
+          <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase mt-0.5">TOTAL UNIT</div>
+        </div>
+        <div class="tactical-card border border-[#334155] rounded-2xl p-3 text-center">
+          <div id="statS" class="text-2xl font-black text-[#10B981]">0</div>
+          <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase mt-0.5">KONDISI S</div>
+        </div>
+        <div class="tactical-card border border-[#334155] rounded-2xl p-3 text-center">
+          <div id="statUS" class="text-2xl font-black text-[#EF4444]">0</div>
+          <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase mt-0.5">KONDISI US</div>
+        </div>
+        <div class="tactical-card border border-[#334155] rounded-2xl p-3 text-center">
+          <div id="statExp" class="text-2xl font-black text-[#F59E0B]">0</div>
+          <div class="text-[10px] font-extrabold text-[#94A3B8] uppercase mt-0.5">EXPIRED</div>
+        </div>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Satuan / Jenis</th>
-              <th class="num">Total</th>
-              <th class="num">S</th>
-              <th class="num">US</th>
-              <th class="num">Exp &le; <span id="curYearLabel">2026</span></th>
-            </tr>
-          </thead>
-          <tbody id="rekapTableBody"></tbody>
-        </table>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportRekapExcel()"
+          class="py-3 px-3 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-xs font-black text-white uppercase tracking-wide active:scale-95 transition">
+          CETAK EXCEL REKAP
+        </button>
+        <button type="button" onclick="sendRekapWhatsApp()"
+          class="py-3 px-3 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-xs font-black text-[#032216] uppercase tracking-wide active:scale-95 transition">
+          KIRIM WA REKAP
+        </button>
       </div>
 
-      <div class="panel-box">
-        <div class="panel-title">Koneksi Google Sheets &amp; Apps Script</div>
-        <label class="form-label">URL Web App Google Apps Script</label>
-        <input type="text" id="gasUrlInput" class="search-box" style="margin-bottom:8px;" />
-        <button class="btn-export btn-xlsx" style="width:100%;" onclick="saveGasUrl()">SIMPAN URL &amp; SINKRON ULANG</button>
-        <p id="syncMetaInfo" style="font-size:11px; color:var(--text-muted); margin-top:8px;"></p>
+      <div class="tactical-card border border-[#334155] rounded-2xl p-4">
+        <h3 class="text-xs font-black text-[#0EA5E9] uppercase tracking-wide mb-2">REKAP PER JENIS CHUTE</h3>
+        <div id="rekapJenisList"></div>
+      </div>
+
+      <div class="tactical-card border border-[#334155] rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-[#F59E0B] uppercase tracking-wide">SIMULASI KOLOM BARU OTOMATIS</h3>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded bg-[#F59E0B]/20 text-[#FCD34D]">DINAMIS</span>
+        </div>
+        <p class="text-[11px] text-[#94A3B8]">Kolom baru di Google Sheet otomatis terbaca saat SYNC. Uji tampilan kolom baru secara instan:</p>
+        <div class="flex gap-2">
+          <input type="text" id="simNewColInput" placeholder="Nama kolom (misal: TGL RETEST)"
+            class="flex-1 bg-[#090D16] border border-[#334155] rounded-xl px-3 py-2 text-xs font-semibold text-white outline-none" />
+          <button type="button" onclick="simulateNewColumn()"
+            class="px-3.5 py-2 rounded-xl bg-[#F59E0B] text-[#1C1102] font-black text-xs uppercase shrink-0">
+            + KOLOM
+          </button>
+        </div>
+      </div>
+
+      <div class="tactical-card border border-[#334155] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-white uppercase tracking-wide">KONEKSI GOOGLE APPS SCRIPT</h3>
+          <span id="lastSyncText" class="text-[11px] font-bold text-[#94A3B8]">Menunggu sinkron...</span>
+        </div>
+        <div id="connectionStatusLabel" class="text-[11px] font-bold text-[#94A3B8]">Status: Memeriksa koneksi...</div>
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full bg-[#090D16] border border-[#334155] rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="saveScriptUrl()"
+            class="py-2.5 rounded-xl bg-[#0EA5E9] text-[#04131E] font-black text-xs uppercase">
+            SIMPAN & SYNC
+          </button>
+          <button type="button" onclick="resetToDefaultUrl()"
+            class="py-2.5 rounded-xl bg-[#1E293B] border border-[#334155] text-white font-black text-xs uppercase">
+            RESET URL DEFAULT
+          </button>
+        </div>
+
+        <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-3 text-[11px] text-[#94A3B8] leading-relaxed space-y-2">
+          <div>
+            <strong class="text-white">Instal Aplikasi di HP:</strong> Buka aplikasi ini melalui Chrome (Android) atau Safari (iPhone), lalu tambahkan ke layar utama agar tampil penuh seperti aplikasi resmi.
+          </div>
+          <button type="button" onclick="openInstallGuide()"
+            class="w-full py-2.5 px-2 rounded-lg bg-[#0EA5E9]/20 hover:bg-[#0EA5E9]/30 border border-[#0EA5E9] text-[#38BDF8] font-black text-xs uppercase tracking-wide transition">
+            PANDUAN INSTAL HP
+          </button>
+        </div>
       </div>
     </section>
+
   </main>
 
-  <!-- MODAL UPDATE STATUS / KET -->
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal-card">
-      <h3 id="modalTitle">Update Status Chute</h3>
-      <div class="modal-sub" id="modalSub">SN Utama: -</div>
+  <!-- MODAL PANDUAN & INSTALASI HP (ANDROID & IPHONE) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#111827] border-t-2 sm:border-2 border-[#0EA5E9] rounded-t-3xl sm:rounded-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white uppercase">INSTAL APLIKASI DI HP</h3>
+        <button type="button" onclick="closeInstallGuide()" class="px-3 py-1.5 rounded-lg bg-[#1E293B] text-xs font-extrabold text-white">TUTUP</button>
+      </div>
 
-      <label class="form-label">Status Kesiapan</label>
-      <select id="modalStatus" class="select-satuan">
-        <option value="S">S / SIAP</option>
-        <option value="US">US / RUSAK</option>
-      </select>
+      <div id="nativeInstallBox" class="hidden bg-[#10B981]/15 border border-[#10B981] rounded-xl p-3 space-y-2">
+        <div class="text-xs font-black text-[#6EE7B7]">PERANGKAT MENDUKUNG INSTALASI LANGSUNG</div>
+        <button type="button" onclick="triggerNativeInstall()"
+          class="w-full py-3 rounded-xl bg-[#10B981] text-[#032216] font-black text-xs uppercase">
+          INSTAL SEKARANG KE LAYAR UTAMA
+        </button>
+      </div>
 
-      <label class="form-label">Keterangan</label>
-      <input type="text" id="modalKet" class="search-box" placeholder="Masukkan keterangan..." />
+      <div class="space-y-2.5 text-xs text-[#CBD5E1] leading-relaxed">
+        <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-3">
+          <div class="font-black text-[#0EA5E9] mb-1">1. HP ANDROID (GOOGLE CHROME)</div>
+          <p>Buka <strong>chute-ff-korpasgat.netlify.app</strong> di Chrome, ketuk <strong>titik tiga (⋮)</strong> di pojok kanan atas, lalu pilih <strong>"Tambahkan ke layar utama"</strong> &rarr; <strong>"Instal"</strong>.</p>
+        </div>
+        <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-3">
+          <div class="font-black text-[#F59E0B] mb-1">2. IPHONE / IPAD (SAFARI)</div>
+          <p>Ketuk ikon <strong>Bagikan / Share (kotak panah atas)</strong> di bagian bawah Safari, lalu pilih <strong>"Tambahkan ke Layar Utama"</strong>.</p>
+        </div>
+      </div>
 
-      <div class="modal-actions">
-        <button style="background:#334155; color:#fff;" onclick="closeModal()">BATAL</button>
-        <button style="background:var(--accent-blue); color:#fff;" onclick="saveRowUpdate()">SIMPAN SYNC</button>
+      <div class="space-y-1.5">
+        <label class="block text-[10px] font-extrabold text-[#94A3B8] uppercase">Salin Link Aplikasi untuk Dibuka di HP:</label>
+        <div class="flex gap-2">
+          <input type="text" id="pwaShareUrl" readonly
+            class="flex-1 bg-[#090D16] border border-[#334155] rounded-xl px-3 py-2 text-xs text-[#94A3B8] outline-none" />
+          <button type="button" onclick="copyCurrentAppUrl()"
+            class="px-3.5 py-2 rounded-xl bg-[#0EA5E9] text-[#04131E] font-black text-xs uppercase shrink-0">
+            SALIN
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" id="nav-data" onclick="switchTab('data')">
-      <span class="nav-icon">&#9776;</span>
-      <span>DATA CHUTE</span>
-    </button>
-    <button class="nav-item" id="nav-expired" onclick="switchTab('expired')">
-      <span class="nav-icon">&#128197;</span>
-      <span>EXPIRED / THN</span>
-    </button>
-    <button class="nav-item" id="nav-rekap" onclick="switchTab('rekap')">
-      <span class="nav-icon">&#128202;</span>
-      <span>REKAP &amp; SYNC</span>
-    </button>
-  </nav>
+  <!-- MODAL EDIT BARIS DATA -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#111827] border-t-2 sm:border-2 border-[#0EA5E9] rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="editUnitLabel" class="text-[10px] font-black text-[#0EA5E9] uppercase">SATUAN</div>
+          <h3 id="editTitleLabel" class="text-base font-black text-white">DETAIL & EDIT CHUTE</h3>
+        </div>
+        <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-[#1E293B] text-xs font-extrabold text-white">TUTUP</button>
+      </div>
 
-  <div class="toast" id="toast"></div>
+      <div>
+        <label class="block text-[11px] font-extrabold text-[#94A3B8] uppercase mb-1">Tahun Expired / Retest</label>
+        <select id="editExpiredSelect"
+          class="w-full bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none"></select>
+      </div>
+
+      <div id="dynamicEditFields" class="space-y-3"></div>
+
+      <div class="pt-2 space-y-2">
+        <button type="button" onclick="submitEdit()"
+          class="w-full py-3 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-sm font-black text-[#032216] uppercase tracking-wide transition">
+          SIMPAN PERUBAHAN
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // Konfigurasi Default Google Sheet & Apps Script KORPASGAT
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwKgqvSQ3NA6GmAEqgFeTYv3lmpa47EDv1B5-XPcRO3pX1-RaXEA6P6fja1OtleNOogNw/exec";
-    const SHEET_ID = "1XrC0dZr8yVikyBVGDihf4U2OthmhS_dwaLletOKUsnU";
-    const STORAGE_KEY_DATA = "korpasgat_chute_cache_v1";
-    const STORAGE_KEY_URL = "korpasgat_chute_gas_url_v1";
-    const CURRENT_YEAR = new Date().getFullYear();
+    // =========================================================================
+    // 1. KONFIGURASI DEFAULT, KONSTANTA PENYIMPANAN & STATE GLOBAL
+    // =========================================================================
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzv86ADkO1V5cXaT9dTxp86vJ8fiJdAtr8cQLsksrA_s4-YB6GWXb1S0Ibk90SoBJUoZQ/exec";
+    const SPREADSHEET_ID = "1XrC0dZr8yVikyBVGDihf4U2OthmhS_dwaLletOKUsnU";
+    const STORAGE_URL_KEY = "korpasgat_chute_script_url_v2";
+    const STORAGE_DEMO_KEY = "korpasgat_chute_demo_cache_v2";
+    const EXPIRED_YEARS = ["2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032", "2033", "2034", "2035", "2036"];
 
-    let allRows = [];
-    let statusFilter = "ALL";
-    let editingRowIndex = null;
+    const DEFAULT_COLUMNS = [
+      { key: "col_3", label: "JENIS PARASUT" },
+      { key: "col_4", label: "SN UTAMA" },
+      { key: "col_5", label: "SN CADANGAN" },
+      { key: "col_6", label: "TAHUN PEMBUATAN" },
+      { key: "col_7", label: "KONDISI" },
+      { key: "col_10", label: "JUMLAH LONCATAN (X)" },
+      { key: "col_11", label: "KETERANGAN" }
+    ];
+
+    const INITIAL_DEMO_PAYLOAD = {
+      units: ["MAKO KORPASGAT", "WING I KOPASGAT", "YON PARAKO 461 PASGAT"],
+      columns: DEFAULT_COLUMNS,
+      items: [
+        {
+          rowIndex: 12,
+          unit: "MAKO KORPASGAT",
+          expiredYear: "2030",
+          fields: {
+            col_3: "SABRE 135",
+            col_4: "022406",
+            col_5: "060551",
+            col_6: "2020",
+            col_7: "S",
+            col_10: "145",
+            col_11: "SIAP OPERASI"
+          }
+        },
+        {
+          rowIndex: 13,
+          unit: "WING I KOPASGAT",
+          expiredYear: "2026",
+          fields: {
+            col_3: "PD ZERO 255",
+            col_4: "ZE-255 001846",
+            col_5: "PR-218 067441",
+            col_6: "2016",
+            col_7: "US",
+            col_10: "310",
+            col_11: "MENUNGGU RETEST"
+          }
+        }
+      ]
+    };
+
+    const appState = {
+      scriptUrl: localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_SCRIPT_URL,
+      units: [...INITIAL_DEMO_PAYLOAD.units],
+      columns: [...INITIAL_DEMO_PAYLOAD.columns],
+      items: JSON.parse(JSON.stringify(INITIAL_DEMO_PAYLOAD.items)),
+      statusFilter: "ALL",
+      selectedExpiredYear: "ALL",
+      editingRowIndex: null,
+      isDemoMode: true,
+      isSyncing: false
+    };
+
     let deferredPrompt = null;
 
-    document.getElementById("curYearLabel").textContent = CURRENT_YEAR;
-
-    // Setup Manifest PWA secara dinamis agar tunggal 1 file index.html
-    (function setupDynamicPWA() {
-      const manifest = {
-        name: "USIA CHUTE — KORPASGAT",
-        short_name: "USIA CHUTE",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0a101b",
-        theme_color: "#0b1320",
-        icons: [
-          {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230b1320'/%3E%3Cpath d='M36 78 C36 36, 156 36, 156 78 Z' fill='%231d9bf0'/%3E%3Cline x1='36' y1='78' x2='96' y2='146' stroke='%2338bdf8' stroke-width='5'/%3E%3Cline x1='156' y1='78' x2='96' y2='146' stroke='%2338bdf8' stroke-width='5'/%3E%3Cline x1='96' y1='78' x2='96' y2='146' stroke='%2338bdf8' stroke-width='5'/%3E%3Crect x='82' y='142' width='28' height='20' rx='4' fill='%2310b981'/%3E%3C/svg%3E",
-            sizes: "192x192",
-            type: "image/svg+xml"
-          }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    })();
-
+    // =========================================================================
+    // 2. PEMASANGAN APLIKASI (PWA) & SHARE LINK
+    // =========================================================================
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
+      const nativeBox = document.getElementById("nativeInstallBox");
+      if (nativeBox) nativeBox.classList.remove("hidden");
     });
 
-    async function installPWA() {
+    function openInstallGuide() {
+      const modal = document.getElementById("installModal");
+      const shareInput = document.getElementById("pwaShareUrl");
+      if (shareInput) {
+        const currentUrl = window.location.href;
+        shareInput.value = currentUrl.startsWith("blob:")
+          ? "https://chute-ff-korpasgat.netlify.app"
+          : currentUrl;
+      }
       if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-      } else {
-        showToast("Buka menu browser (⋮) lalu pilih 'Tambahkan ke Layar Utama'");
+        const nativeBox = document.getElementById("nativeInstallBox");
+        if (nativeBox) nativeBox.classList.remove("hidden");
+      }
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeInstallGuide() {
+      const modal = document.getElementById("installModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredPrompt) {
+        showToast("Gunakan menu titik tiga browser (⋮) > Tambahkan ke layar utama", "error");
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === "accepted") {
+        showToast("Aplikasi berhasil dipasang!");
+        closeInstallGuide();
       }
     }
 
-    function getGasUrl() {
-      return localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_GAS_URL;
+    function copyCurrentAppUrl() {
+      const shareInput = document.getElementById("pwaShareUrl");
+      if (!shareInput) return;
+      shareInput.select();
+      shareInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("Link aplikasi berhasil disalin!");
+      } catch (_) {
+        showToast("Gagal menyalin link", "error");
+      }
     }
 
-    function saveGasUrl() {
-      const val = document.getElementById("gasUrlInput").value.trim();
-      if (!val) return showToast("URL tidak boleh kosong");
-      localStorage.setItem(STORAGE_KEY_URL, val);
-      syncData(true);
+    // =========================================================================
+    // 3. NOTIFIKASI TOAST, STATUS HEADER & UNDUH FILE
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, type = "success") {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold shadow-2xl border transition-all " +
+        (type === "error"
+          ? "bg-[#7F1D1D] text-white border-[#EF4444]"
+          : "bg-[#064E3B] text-white border-[#10B981]");
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    function updateSyncUI(isLive, statusLabel) {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      const banner = document.getElementById("demoWarningBanner");
+      const connLabel = document.getElementById("connectionStatusLabel");
+      const lastSync = document.getElementById("lastSyncText");
+      const testLink = document.getElementById("testScriptLink");
+
+      if (dot) {
+        dot.className = "w-2 h-2 rounded-full " + (isLive ? "bg-[#10B981]" : "bg-[#F59E0B]");
+      }
+      if (text && statusLabel) {
+        text.textContent = statusLabel;
+      }
+      if (banner) {
+        if (isLive) banner.classList.add("hidden");
+        else banner.classList.remove("hidden");
+      }
+      if (testLink) {
+        testLink.href = appState.scriptUrl || DEFAULT_SCRIPT_URL;
+      }
+      if (connLabel) {
+        connLabel.textContent = isLive
+          ? "Status: Terhubung Live ke Google Sheet"
+          : "Status: Offline / Menggunakan Data Tersimpan";
+        connLabel.className = "text-[11px] font-bold " + (isLive ? "text-[#10B981]" : "text-[#F59E0B]");
+      }
+      if (lastSync && isLive) {
+        const now = new Date();
+        lastSync.textContent = "Update: " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
     }
 
-    // Normalisasi baris dari berbagai format respon GAS / GViz
-    function normalizeRow(raw, idx) {
-      const getVal = (keys) => {
-        for (const k of keys) {
-          for (const rk of Object.keys(raw)) {
-            if (rk.trim().toLowerCase() === k.toLowerCase()) {
-              const v = raw[rk];
-              if (v !== null && v !== undefined && String(v).trim() !== "") return String(v).trim();
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
+
+    // =========================================================================
+    // 4. PENGAMBILAN DATA DARI GOOGLE APPS SCRIPT & DIRECT GOOGLE SHEET GVIZ
+    // =========================================================================
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "chuteJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Timeout JSONP"));
+        }, 10000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function (data) {
+          cleanup();
+          resolve(data);
+        };
+
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("Gagal memuat script JSONP"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    function fetchSheetViaGviz(sheetId) {
+      return new Promise((resolve, reject) => {
+        const cbName = "gvizChuteCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Timeout GViz"));
+        }, 10000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function (resp) {
+          cleanup();
+          if (!resp || !resp.table || !Array.isArray(resp.table.rows)) {
+            reject(new Error("Tabel GViz kosong"));
+            return;
+          }
+          resolve(resp.table);
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=responseHandler:${cbName}&t=${Date.now()}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("Gagal memuat Google Sheet GViz"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    function extractCellText(cell) {
+      if (!cell || (cell.v === null || cell.v === undefined) && !cell.f) return "";
+      if (cell.v === null || cell.v === undefined) return String(cell.f).trim();
+      if (typeof cell.v === "string" && cell.v.startsWith("Date(")) {
+        return cell.f ? String(cell.f).trim() : String(cell.v).trim();
+      }
+      if (typeof cell.v === "number") {
+        // Pertahankan leading zero jika ada format teks (misal 022406)
+        if (cell.f && /^0\d+$/.test(String(cell.f).trim())) {
+          return String(cell.f).trim();
+        }
+        return String(cell.v).trim();
+      }
+      return String(cell.v).trim();
+    }
+
+    function parseGvizTableToPayload(table) {
+      const rows = table.rows || [];
+      let headerRowIdx = -1;
+      let colHeaders = [];
+
+      // Cari baris header utama di Google Sheet (baris yang memuat JENIS / PARASUT / NOMOR SERI / SN)
+      for (let r = 0; r < Math.min(rows.length, 25); r++) {
+        const cells = (rows[r].c || []).map(extractCellText);
+        const joined = cells.join(" ").toUpperCase();
+        if (joined.includes("JENIS") || joined.includes("PARASUT") || joined.includes("NOMOR SERI") || joined.includes("SN UTAMA")) {
+          headerRowIdx = r;
+          colHeaders = cells;
+          break;
+        }
+      }
+
+      if (headerRowIdx === -1) {
+        headerRowIdx = 0;
+        colHeaders = (table.cols || []).map((c, idx) => String(c.label || `KOLOM ${idx + 1}`).trim());
+      }
+
+      // Periksa hingga 2 baris di bawah header utama untuk menggabungkan header bertingkat (misal NOMOR SERI -> UTAMA / CADANGAN, KONDISI -> S / US)
+      const subRow1 = rows[headerRowIdx + 1] ? (rows[headerRowIdx + 1].c || []).map(extractCellText) : [];
+      const subRow2 = rows[headerRowIdx + 2] ? (rows[headerRowIdx + 2].c || []).map(extractCellText) : [];
+
+      const isSubRow1Header = subRow1.some(v => /^(UTAMA|CADANGAN|MAIN|RESERVE|S|US|THN|TAHUN|1|2|3|4|5|6|7|8|9|10)$/i.test(v));
+      const isSubRow2Header = isSubRow1Header && subRow2.some(v => /^(1|2|3|4|5|6|7|8|9|10|UTAMA|CADANGAN|S|US)$/i.test(v)) && !subRow2.some(v => v.length > 6);
+
+      const dataStartIdx = headerRowIdx + 1 + (isSubRow1Header ? 1 : 0) + (isSubRow2Header ? 1 : 0);
+
+      const columns = [];
+      const maxCols = Math.max(colHeaders.length, subRow1.length, (table.cols || []).length);
+      let lastParentHeader = "";
+      for (let c = 0; c < maxCols; c++) {
+        const h1 = (colHeaders[c] || "").trim();
+        if (h1) lastParentHeader = h1;
+        const h2 = isSubRow1Header ? (subRow1[c] || "").trim() : "";
+
+        // Skip baris penomoran kolom (1, 2, 3...) sebagai label
+        const cleanH2 = /^\d+$/.test(h2) ? "" : h2;
+        let label = h1 || (cleanH2 ? `${lastParentHeader} ${cleanH2}`.trim() : `KOLOM ${c + 1}`);
+        if (h1 && cleanH2 && h1.toUpperCase() !== cleanH2.toUpperCase()) {
+          label = `${h1} ${cleanH2}`;
+        }
+        columns.push({ key: `col_${c}`, label: label.toUpperCase() });
+      }
+
+      // Pemetaan indeks kolom sesuai struktur tabel Google Sheet Korpasgat
+      const idxNo = columns.findIndex(col => col.label === "NO" || col.label === "NO.");
+      const idxSatuan = columns.findIndex(col => col.label.includes("SATUAN") || col.label.includes("KESATUAN") || col.label === "UNIT");
+      const idxJenis = columns.findIndex(col => col.label.includes("JENIS") || col.label.includes("PARASUT") || col.label.includes("CHUTE"));
+      const idxSnUtama = columns.findIndex(col => col.label.includes("UTAMA") || col.label.includes("MAIN") || (col.label.includes("SERI") && !col.label.includes("CADANGAN")));
+      const idxSnCad = columns.findIndex(col => col.label.includes("CADANGAN") || col.label.includes("RESERVE"));
+      const idxTahun = columns.findIndex(col => col.label.includes("PEMBUATAN") || col.label.includes("THN BUAT") || col.label === "TAHUN");
+      const idxKondisiSingle = columns.findIndex(col => (col.label === "KONDISI" || col.label === "STATUS") && !col.label.endsWith(" S") && !col.label.endsWith(" US"));
+      const idxS = columns.findIndex(col => col.label === "S" || col.label.endsWith(" S") || col.label.includes("KONDISI S"));
+      const idxUS = columns.findIndex(col => col.label === "US" || col.label.endsWith(" US") || col.label.includes("KONDISI US"));
+      const idxLoncat = columns.findIndex(col => col.label.includes("LONCAT") || col.label.includes("(X)") || col.label.includes("JUMP"));
+      const idxExp = columns.findIndex(col => col.label.includes("EXPIRED") || col.label.includes("EXP"));
+      const idxKet = columns.findIndex(col => col.label.includes("KETERANGAN") || col.label === "KET");
+
+      let currentUnit = "MAKO KORPASGAT";
+      const items = [];
+      const unitSet = new Set();
+
+      for (let r = dataStartIdx; r < rows.length; r++) {
+        const cells = (rows[r].c || []).map(extractCellText);
+        const nonEmpty = cells.filter(Boolean);
+        if (nonEmpty.length === 0) continue;
+
+        const rowJoined = nonEmpty.join(" ").toUpperCase();
+        // Lewati baris rekap / jumlah total di bagian bawah tabel
+        if (/^(JUMLAH|TOTAL|REKAP|SUB\s*TOTAL)\b/.test(rowJoined) || rowJoined.includes("JUMLAH KESELURUHAN")) continue;
+
+        // Deteksi baris pembatas / header satuan (misal sel merged berisi nama satuan seperti YON PARAKO 461 PASGAT)
+        const jenisVal = idxJenis >= 0 ? (cells[idxJenis] || "") : "";
+        const snUVal = idxSnUtama >= 0 ? (cells[idxSnUtama] || "") : "";
+        const snCVal = idxSnCad >= 0 ? (cells[idxSnCad] || "") : "";
+        const satuanVal = idxSatuan >= 0 ? (cells[idxSatuan] || "") : "";
+
+        if (nonEmpty.length <= 2 && !jenisVal && !snUVal && !snCVal) {
+          const candidateUnit = nonEmpty.find(v => v.length > 3 && !/^\d+$/.test(v));
+          if (candidateUnit) {
+            currentUnit = candidateUnit.toUpperCase();
+            unitSet.add(currentUnit);
+            continue;
+          }
+        }
+
+        // Forward-fill kolom SATUAN jika di spreadsheet sel satuan di-merge ke bawah
+        if (satuanVal && !/^\d+$/.test(satuanVal)) {
+          currentUnit = satuanVal.toUpperCase();
+        }
+        unitSet.add(currentUnit);
+
+        // Pastikan baris benar-benar baris data parasut (memiliki jenis parasut, SN, atau nomor urut)
+        const hasChuteData = Boolean(jenisVal || snUVal || snCVal || (idxNo >= 0 && /^\d+$/.test(cells[idxNo] || "")));
+        if (!hasChuteData) continue;
+
+        // Tentukan nilai kondisi S / US baik dari kolom tunggal maupun dua kolom terpisah (S dan US)
+        let resolvedKondisi = idxKondisiSingle >= 0 ? (cells[idxKondisiSingle] || "").toUpperCase() : "";
+        if (!resolvedKondisi && (idxS >= 0 || idxUS >= 0)) {
+          const valS = idxS >= 0 ? (cells[idxS] || "").trim() : "";
+          const valUS = idxUS >= 0 ? (cells[idxUS] || "").trim() : "";
+          if (valUS && valUS !== "-" && valUS !== "0") resolvedKondisi = "US";
+          else if (valS && valS !== "-" && valS !== "0") resolvedKondisi = "S";
+        }
+
+        // Tahun expired dari kolom EXPIRED atau deteksi kolom tahun akhir
+        let expiredYear = idxExp >= 0 ? (cells[idxExp] || "").trim() : "";
+        if (!expiredYear) {
+          for (let c = cells.length - 1; c >= 0; c--) {
+            if (c !== idxTahun && /^20(2[3-9]|3[0-6])$/.test(cells[c])) {
+              expiredYear = cells[c];
+              break;
             }
           }
         }
-        return "";
-      };
 
-      const satuan = getVal(["satuan", "satjar", "satuan jajaran", "unit", "kesatuan"]) || "TANPA SATUAN";
-      const jenis = getVal(["jenis chute", "jenis", "tipe", "type", "nama barang", "materiil", "chute"]) || "-";
-      const snUtama = getVal(["sn utama", "no seri utama", "sn_utama", "sn"]) || "-";
-      const snCad = getVal(["sn cadangan", "sn cad", "no seri cadangan", "sn_cad"]) || "-";
-      const thnBuat = getVal(["thn buat", "tahun buat", "thn_buat", "tahun"]) || "-";
-      const loncatan = getVal(["loncatan", "jml loncatan", "jump", "pemakaian"]) || "-";
-      const expired = getVal(["expired", "thn expired", "tahun expired", "exp", "masa pakai"]) || "-";
-      const ket = getVal(["ket", "keterangan", "catatan", "remark"]) || "-";
-      const rawStatus = getVal(["status", "kondisi", "s/us", "siap/rusak"]).toUpperCase();
+        const fields = {};
+        columns.forEach((col, cIdx) => {
+          fields[col.key] = cells[cIdx] || "";
+        });
 
-      const isUS = rawStatus === "US" || rawStatus.includes("RUSAK") || rawStatus === "TIDAK SIAP";
-      const status = isUS ? "US" : "S";
+        // Simpan juga ke kunci terstandar agar selalu terbaca 100% akurat
+        if (jenisVal) fields["STD_JENIS"] = jenisVal;
+        if (snUVal) fields["STD_SN_UTAMA"] = snUVal;
+        if (snCVal) fields["STD_SN_CAD"] = snCVal;
+        if (idxTahun >= 0 && cells[idxTahun]) fields["STD_TAHUN"] = cells[idxTahun];
+        if (resolvedKondisi) fields["STD_KONDISI"] = resolvedKondisi;
+        if (idxLoncat >= 0 && cells[idxLoncat]) fields["STD_LONCATAN"] = cells[idxLoncat];
+        if (idxKet >= 0 && cells[idxKet]) fields["STD_KET"] = cells[idxKet];
+
+        items.push({
+          rowIndex: r + 1,
+          unit: currentUnit,
+          expiredYear,
+          fields
+        });
+      }
 
       return {
-        _idx: raw._row || raw.row || idx + 2,
-        satuan: satuan.toUpperCase(),
-        jenis: jenis.toUpperCase(),
-        snUtama,
-        snCad,
-        thnBuat,
-        loncatan,
-        expired,
-        ket,
-        status
+        units: Array.from(unitSet),
+        columns,
+        items
       };
     }
 
-    async function fetchFromGVizFallback() {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
-      const res = await fetch(url);
-      const text = await res.text();
-      const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
-      const parsed = JSON.parse(jsonStr);
-      const cols = parsed.table.cols.map((c, i) => (c.label || c.id || `col_${i}`).trim());
-      return parsed.table.rows.map((r, rIdx) => {
-        const obj = { _row: rIdx + 2 };
-        (r.c || []).forEach((cell, cIdx) => {
-          obj[cols[cIdx]] = cell ? (cell.f || cell.v || "") : "";
+    function countFilledFields(items) {
+      let score = 0;
+      items.slice(0, 40).forEach(it => {
+        const f = it.fields || {};
+        if (f.STD_JENIS) score += 3;
+        if (f.STD_SN_UTAMA) score += 3;
+        if (f.STD_KONDISI) score += 2;
+        Object.values(f).forEach(v => {
+          if (v !== null && v !== undefined && String(v).trim() !== "" && String(v).trim() !== "-") score++;
         });
-        return obj;
       });
+      return score;
     }
 
-    async function syncData(manual = false) {
-      const dot = document.getElementById("liveDot");
-      const liveText = document.getElementById("liveText");
-      if (manual) showToast("Menyinkronkan data Google Sheets...");
+    async function syncNow(silent = false) {
+      if (appState.isSyncing) return;
+      appState.isSyncing = true;
+      if (!silent) updateSyncUI(!appState.isDemoMode, "MENYINKRONKAN...");
 
       try {
-        let rowsRaw = null;
-        const gasUrl = getGasUrl();
+        let scriptPayload = null;
+        let gvizPayload = null;
 
-        try {
-          const resp = await fetch(gasUrl + (gasUrl.includes("?") ? "&" : "?") + "action=read&t=" + Date.now());
-          const json = await resp.json();
-          if (Array.isArray(json)) rowsRaw = json;
-          else if (Array.isArray(json.data)) rowsRaw = json.data;
-          else if (Array.isArray(json.rows)) rowsRaw = json.rows;
-        } catch (errGas) {
-          rowsRaw = await fetchFromGVizFallback();
+        // Jalankan pembacaan Google Sheet langsung (GViz) dan Apps Script secara paralel
+        const [gvizRes, scriptRes] = await Promise.allSettled([
+          (async () => {
+            const table = await fetchSheetViaGviz(SPREADSHEET_ID);
+            return parseGvizTableToPayload(table);
+          })(),
+          (async () => {
+            try {
+              const sep = appState.scriptUrl.includes("?") ? "&" : "?";
+              const res = await fetch(`${appState.scriptUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
+              if (res.ok) return await res.json();
+            } catch (_) {}
+            return await fetchViaJsonp(appState.scriptUrl);
+          })()
+        ]);
+
+        if (gvizRes.status === "fulfilled" && gvizRes.value && Array.isArray(gvizRes.value.items)) {
+          gvizPayload = gvizRes.value;
+        }
+        if (scriptRes.status === "fulfilled" && scriptRes.value && Array.isArray(scriptRes.value.items)) {
+          scriptPayload = scriptRes.value;
         }
 
-        if (!rowsRaw || !rowsRaw.length) {
-          rowsRaw = await fetchFromGVizFallback();
+        // Prioritaskan payload yang struktur tabelnya paling lengkap terisi
+        let chosenPayload = gvizPayload && gvizPayload.items.length > 0 ? gvizPayload : scriptPayload;
+        if (scriptPayload && scriptPayload.items.length > 0 && gvizPayload && gvizPayload.items.length > 0) {
+          if (countFilledFields(scriptPayload.items) > countFilledFields(gvizPayload.items)) {
+            chosenPayload = scriptPayload;
+          }
         }
 
-        allRows = rowsRaw
-          .map((r, i) => normalizeRow(r, i))
-          .filter(r => r.jenis !== "-" || r.snUtama !== "-");
+        if (chosenPayload && Array.isArray(chosenPayload.items) && chosenPayload.items.length > 0) {
+          const rawCols = Array.isArray(chosenPayload.columns) ? chosenPayload.columns : [];
+          const normalizedCols = rawCols.map((c, idx) => {
+            if (typeof c === "string") return { key: `col_${idx}`, label: c };
+            return {
+              key: c.key || c.id || c.field || `col_${idx}`,
+              label: String(c.label || c.name || c.header || c.key || `KOLOM ${idx + 1}`)
+            };
+          });
 
-        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify({
-          updatedAt: new Date().toLocaleString("id-ID"),
-          rows: allRows
-        }));
+          let lastSeenUnit = "MAKO KORPASGAT";
+          const normalizedItems = chosenPayload.items.map((raw, idx) => {
+            const baseFields = (raw.fields && typeof raw.fields === "object") ? { ...raw.fields } : {};
+            Object.keys(raw).forEach(k => {
+              if (!["rowIndex", "row", "unit", "satuan", "expiredYear", "expired", "fields"].includes(k)) {
+                if (baseFields[k] === undefined) baseFields[k] = raw[k];
+              }
+            });
 
-        dot.classList.remove("offline");
-        liveText.textContent = `LIVE • ${allRows.length} UNIT`;
-        document.getElementById("syncMetaInfo").textContent =
-          `Terakhir sinkron: ${new Date().toLocaleString("id-ID")} (${allRows.length} unit terbaca)`;
+            let unitVal = String(raw.unit || raw.satuan || raw.SATUAN || baseFields.unit || baseFields.SATUAN || "").trim();
+            if (!unitVal) {
+              const unitCol = normalizedCols.find(c => /SATUAN|UNIT|KESATUAN/i.test(c.label));
+              if (unitCol && baseFields[unitCol.key]) unitVal = String(baseFields[unitCol.key]).trim();
+            }
+            if (unitVal && unitVal !== "TANPA SATUAN") {
+              lastSeenUnit = unitVal.toUpperCase();
+            } else {
+              unitVal = lastSeenUnit;
+            }
 
-        populateDropdowns();
-        renderAll();
-        if (manual) showToast(`Sinkron berhasil: ${allRows.length} unit`);
-      } catch (e) {
-        dot.classList.add("offline");
-        const cached = localStorage.getItem(STORAGE_KEY_DATA);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          allRows = parsed.rows || [];
-          liveText.textContent = `CACHE • ${allRows.length} UNIT`;
-          document.getElementById("syncMetaInfo").textContent = `Mode offline (cache ${parsed.updatedAt})`;
-          populateDropdowns();
+            let expVal = String(raw.expiredYear || raw.expired || raw.EXPIRED || baseFields.expiredYear || baseFields.EXPIRED || "").trim();
+            if (!expVal) {
+              const expCol = normalizedCols.find(c => /EXPIRED|EXP/i.test(c.label));
+              if (expCol && baseFields[expCol.key]) expVal = String(baseFields[expCol.key]).trim();
+            }
+
+            return {
+              rowIndex: raw.rowIndex || raw.row || (idx + 2),
+              unit: unitVal,
+              expiredYear: expVal,
+              fields: baseFields
+            };
+          });
+
+          appState.columns = normalizedCols.length > 0 ? normalizedCols : DEFAULT_COLUMNS;
+          appState.items = normalizedItems;
+          appState.units = Array.isArray(chosenPayload.units) && chosenPayload.units.length > 0
+            ? chosenPayload.units
+            : [...new Set(normalizedItems.map(i => i.unit).filter(u => u && u !== "TANPA SATUAN"))];
+          appState.isDemoMode = false;
+
+          try {
+            localStorage.setItem(STORAGE_DEMO_KEY, JSON.stringify({
+              units: appState.units,
+              columns: appState.columns,
+              items: appState.items
+            }));
+          } catch (_) {}
+
           renderAll();
+          updateSyncUI(true, `LIVE • ${appState.items.length} UNIT`);
+          if (!silent) showToast(`Sinkronisasi berhasil (${appState.items.length} unit)`);
         } else {
-          liveText.textContent = "GAGAL MEMUAT";
+          throw new Error("Format respons tidak valid");
         }
-        if (manual) showToast("Gagal terhubung, menampilkan data terakhir");
+      } catch (err) {
+        const cached = localStorage.getItem(STORAGE_DEMO_KEY);
+        if (cached && appState.isDemoMode) {
+          try {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+              appState.units = parsed.units || appState.units;
+              appState.columns = parsed.columns || appState.columns;
+              appState.items = parsed.items;
+            }
+          } catch (_) {}
+        }
+        renderAll();
+        updateSyncUI(false, `OFFLINE • ${appState.items.length} UNIT`);
+        if (!silent) showToast("Gagal terhubung ke server, menampilkan data tersimpan", "error");
+      } finally {
+        appState.isSyncing = false;
       }
     }
 
-    function populateDropdowns() {
-      const units = [...new Set(allRows.map(r => r.satuan))].sort();
-      const satuanSel = document.getElementById("satuanFilter");
-      const expSatuanSel = document.getElementById("expSatuanFilter");
-      const prevUnit = satuanSel.value;
+    // =========================================================================
+    // 5. NAVIGASI TAB & FILTER STATUS
+    // =========================================================================
+    function switchTab(tabId, btnEl) {
+      ["tabData", "tabExpired", "tabRekap"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove("hidden");
 
-      satuanSel.innerHTML = `<option value="ALL">SEMUA SATUAN JAJARAN (${units.length})</option>` +
-        units.map(u => {
-          const cnt = allRows.filter(r => r.satuan === u).length;
-          return `<option value="${escapeHtml(u)}">${escapeHtml(u)} (${cnt})</option>`;
-        }).join("");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("text-[#04131E]", "bg-[#0EA5E9]");
+        btn.classList.add("text-[#94A3B8]");
+      });
+      if (btnEl) {
+        btnEl.classList.remove("text-[#94A3B8]");
+        btnEl.classList.add("text-[#04131E]", "bg-[#0EA5E9]");
+      }
 
-      expSatuanSel.innerHTML = `<option value="ALL">SEMUA SATUAN JAJARAN (${units.length})</option>` +
-        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
-
-      if (units.includes(prevUnit)) satuanSel.value = prevUnit;
-
-      const years = [...new Set(allRows.map(r => r.expired).filter(y => /^\d{4}$/.test(y)))].sort();
-      const yearSel = document.getElementById("yearFilter");
-      const prevYear = yearSel.value;
-      yearSel.innerHTML = `<option value="ALL">SEMUA TAHUN EXPIRED (${years.length} THN)</option>` +
-        years.map(y => {
-          const cnt = allRows.filter(r => r.expired === y).length;
-          return `<option value="${y}">EXPIRED TAHUN ${y} (${cnt} UNIT)</option>`;
-        }).join("");
-      if (years.includes(prevYear)) yearSel.value = prevYear;
+      if (tabId === "tabExpired") renderExpiredTab();
+      if (tabId === "tabRekap") renderRekap();
     }
 
-    function setStatusFilter(st) {
-      statusFilter = st;
-      renderDataTab();
+    function setStatusFilter(status, btnEl) {
+      appState.statusFilter = status;
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.classList.remove("bg-[#0EA5E9]", "text-[#04131E]", "border-[#0EA5E9]");
+        btn.classList.add("bg-[#111827]", "text-[#94A3B8]", "border-[#334155]");
+      });
+      if (btnEl) {
+        btnEl.classList.remove("bg-[#111827]", "text-[#94A3B8]", "border-[#334155]");
+        btnEl.classList.add("bg-[#0EA5E9]", "text-[#04131E]", "border-[#0EA5E9]");
+      }
+      renderList();
+    }
+
+    function selectExpiredYear(yearStr) {
+      appState.selectedExpiredYear = yearStr;
+      renderExpiredTab();
+    }
+
+    // =========================================================================
+    // 6. NORMALISASI DATA & FILTER PINTAR
+    // =========================================================================
+    function getColumnKeyByPattern(patterns) {
+      const cols = appState.columns || [];
+      for (const p of patterns) {
+        const found = cols.find(c => String(c.label || "").toUpperCase().includes(p));
+        if (found) return found.key;
+      }
+      return null;
+    }
+
+    function findFieldByKeyOrLabel(fields, patterns) {
+      const f = fields || {};
+      const colKey = getColumnKeyByPattern(patterns);
+      if (colKey && f[colKey] !== undefined && String(f[colKey]).trim() !== "") {
+        return String(f[colKey]).trim();
+      }
+      for (const [k, v] of Object.entries(f)) {
+        const upperK = k.toUpperCase();
+        if (patterns.some(p => upperK.includes(p)) && v !== undefined && String(v).trim() !== "") {
+          return String(v).trim();
+        }
+      }
+      return "";
+    }
+
+    function getItemLoncatan(item) {
+      const f = item.fields || {};
+      if (f.STD_LONCATAN && String(f.STD_LONCATAN).trim() !== "") {
+        return String(f.STD_LONCATAN).trim();
+      }
+      let val = findFieldByKeyOrLabel(f, ["LONCAT", "JUMLAH LONCAT", "JML LONCAT", "(X)", "JUMP"]);
+
+      if (!val || val === "-") {
+        for (const key of Object.keys(f)) {
+          const upper = key.toUpperCase();
+          if (upper.includes("LONCAT") || upper.includes("(X)") || upper === "COL_10" || upper === "COL_9") {
+            const candidate = String(f[key] ?? "").trim();
+            if (candidate && candidate !== "-") {
+              val = candidate;
+              break;
+            }
+          }
+        }
+      }
+      return val;
+    }
+
+    function normalizeItemFields(item) {
+      const f = item.fields || {};
+      const cols = appState.columns || [];
+
+      const jenisKey = getColumnKeyByPattern(["JENIS", "PARASUT", "CHUTE", "TYPE", "TIPE", "NAMA"]);
+      const snUtamaKey = getColumnKeyByPattern(["SN UTAMA", "NO SERI UTAMA", "SERI UTAMA", "UTAMA", "MAIN", "NO. SERI"]);
+      const snCadKey = getColumnKeyByPattern(["SN CADANGAN", "NO SERI CADANGAN", "SERI CADANGAN", "CADANGAN", "RESERVE", "CAD"]);
+      const thnKey = getColumnKeyByPattern(["TAHUN", "PEMBUATAN", "THN", "BUAT", "PROD"]);
+      const kondisiKey = getColumnKeyByPattern(["KONDISI", "STATUS", "KEADAAN", "S/US", "S / US"]);
+      const ketKey = getColumnKeyByPattern(["KETERANGAN", "KET", "REMARK", "CATATAN"]);
+
+      const orderedVals = cols.map(c => String(f[c.key] ?? "").trim());
+      const rawObjVals = Object.entries(f)
+        .filter(([k]) => !k.startsWith("STD_"))
+        .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+        .map(([, v]) => String(v ?? "").trim());
+      const seq = orderedVals.some(Boolean) ? orderedVals : rawObjVals;
+
+      // Prioritaskan field terstandar hasil pemetaan langsung tabel Google Sheet
+      let autoKondisi = String(f.STD_KONDISI || findFieldByKeyOrLabel(f, ["KONDISI", "STATUS", "KEADAAN", "S/US", "S / US"]) || "").trim();
+      let autoKondisiIdx = -1;
+      if (!autoKondisi) {
+        for (let i = 0; i < seq.length; i++) {
+          const u = seq[i].toUpperCase();
+          if (u === "S" || u === "US" || u === "SIAP" || u === "RUSAK") {
+            autoKondisi = u;
+            autoKondisiIdx = i;
+            break;
+          }
+        }
+      }
+
+      let autoTahun = String(f.STD_TAHUN || findFieldByKeyOrLabel(f, ["TAHUN", "PEMBUATAN", "THN", "BUAT", "PROD"]) || "").trim();
+      let autoTahunIdx = -1;
+      if (!autoTahun) {
+        for (let i = 0; i < seq.length; i++) {
+          if (/^(199\d|20[0-2]\d)$/.test(seq[i]) && seq[i] !== String(item.expiredYear || "").trim()) {
+            autoTahun = seq[i];
+            autoTahunIdx = i;
+            break;
+          }
+        }
+      }
+
+      const firstNonEmptyVal = seq.find(v => v && v !== item.unit && !/^\d+$/.test(v));
+      const jenis = String(f.STD_JENIS || findFieldByKeyOrLabel(f, ["JENIS", "PARASUT", "CHUTE", "TYPE", "TIPE", "NAMA"]) || firstNonEmptyVal || "TANPA NAMA CHUTE").trim();
+      const snUtama = String(f.STD_SN_UTAMA || findFieldByKeyOrLabel(f, ["SN UTAMA", "NO SERI UTAMA", "SERI UTAMA", "UTAMA", "MAIN", "NO. SERI"]) || (seq[3] && seq[3] !== autoTahun && seq[3] !== autoKondisi ? seq[3] : "") || "-").trim();
+      const snCad = String(f.STD_SN_CAD || findFieldByKeyOrLabel(f, ["SN CADANGAN", "NO SERI CADANGAN", "SERI CADANGAN", "CADANGAN", "RESERVE", "CAD"]) || (seq[4] && seq[4] !== autoTahun && seq[4] !== autoKondisi ? seq[4] : "") || "-").trim();
+      const tahun = autoTahun || "-";
+      const loncatan = getItemLoncatan(item) || "-";
+      const kondisiRaw = autoKondisi.toUpperCase();
+      const ket = String(f.STD_KET || findFieldByKeyOrLabel(f, ["KETERANGAN", "KET", "REMARK", "CATATAN"]) || "-").trim();
+
+      let isUS = false;
+      let isS = false;
+      if (kondisiRaw === "US" || kondisiRaw.startsWith("US ") || kondisiRaw.includes("RUSAK") || kondisiRaw.includes("UNSERVICE")) {
+        isUS = true;
+      } else if (kondisiRaw === "S" || kondisiRaw.startsWith("S ") || kondisiRaw.includes("SIAP") || kondisiRaw.includes("SERVICE")) {
+        isS = true;
+      }
+
+      const knownKeys = new Set([jenisKey, snUtamaKey, snCadKey, thnKey, kondisiKey, ketKey].filter(Boolean));
+      const extraFields = [];
+      cols.forEach((col, idx) => {
+        if (!knownKeys.has(col.key) && idx !== autoKondisiIdx && idx !== autoTahunIdx) {
+          const upperLbl = String(col.label || "").toUpperCase();
+          if (upperLbl !== "NO" && upperLbl !== "NO." && !upperLbl.includes("SATUAN") && !upperLbl.includes("EXPIRED") && !upperLbl.includes("EXP") && !upperLbl.includes("LONCAT") && !upperLbl.includes("(X)") && upperLbl !== "S" && upperLbl !== "US") {
+            const val = f[col.key];
+            if (val !== undefined && val !== null && String(val).trim() !== "" && String(val).trim() !== jenis && String(val).trim() !== snUtama && String(val).trim() !== snCad && String(val).trim() !== ket && String(val).trim() !== item.unit) {
+              extraFields.push({ label: col.label, value: String(val) });
+            }
+          }
+        }
+      });
+
+      return { jenis, snUtama, snCad, tahun, loncatan, kondisiRaw, ket, isS, isUS, extraFields };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // 7. RENDER DATA UTAMA, EXPIRED PER TAHUN & REKAP
+    // =========================================================================
+    function populateDropdowns() {
+      const units = appState.units || [];
+      const unitFilter = document.getElementById("unitFilter");
+      const expiredUnitFilter = document.getElementById("expiredUnitFilter");
+
+      if (unitFilter) {
+        const cur = unitFilter.value;
+        unitFilter.innerHTML = `<option value="">SEMUA SATUAN JAJARAN (${units.length})</option>` +
+          units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+        unitFilter.value = cur;
+      }
+
+      if (expiredUnitFilter) {
+        const curExp = expiredUnitFilter.value;
+        expiredUnitFilter.innerHTML = `<option value="">SEMUA SATUAN JAJARAN (${units.length})</option>` +
+          units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+        expiredUnitFilter.value = curExp;
+      }
+
+      const editExpSel = document.getElementById("editExpiredSelect");
+      if (editExpSel) {
+        editExpSel.innerHTML = `<option value="">-- Tidak Ada / Belum Ditentukan --</option>` +
+          EXPIRED_YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
+      }
     }
 
     function renderAll() {
-      renderDataTab();
+      populateDropdowns();
+      renderList();
       renderExpiredTab();
-      renderRekapTab();
+      renderRekap();
     }
 
-    function renderDataTab() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const unit = document.getElementById("satuanFilter").value;
+    function renderList() {
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const unit = document.getElementById("unitFilter")?.value || "";
+      const container = document.getElementById("listContainer");
+      if (!container) return;
 
-      const unitMatched = allRows.filter(r => {
-        const matchUnit = unit === "ALL" || r.satuan === unit;
-        const matchSearch = !q ||
-          r.snUtama.toLowerCase().includes(q) ||
-          r.snCad.toLowerCase().includes(q) ||
-          r.jenis.toLowerCase().includes(q) ||
-          r.satuan.toLowerCase().includes(q);
-        return matchUnit && matchSearch;
+      let totalAll = 0, totalS = 0, totalUS = 0;
+
+      const filtered = (appState.items || []).filter(item => {
+        if (unit && item.unit !== unit) return false;
+        const norm = normalizeItemFields(item);
+        totalAll++;
+        if (norm.isS) totalS++;
+        if (norm.isUS) totalUS++;
+
+        if (appState.statusFilter === "S" && !norm.isS) return false;
+        if (appState.statusFilter === "US" && !norm.isUS) return false;
+
+        if (q) {
+          const hay = [
+            item.unit,
+            norm.jenis,
+            norm.snUtama,
+            norm.snCad,
+            norm.tahun,
+            norm.loncatan,
+            norm.kondisiRaw,
+            norm.ket,
+            item.expiredYear,
+            ...norm.extraFields.map(ef => ef.value)
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
 
-      const countAll = unitMatched.length;
-      const countS = unitMatched.filter(r => r.status === "S").length;
-      const countUS = unitMatched.filter(r => r.status === "US").length;
+      const elAll = document.getElementById("cntAll");
+      const elS = document.getElementById("cntS");
+      const elUS = document.getElementById("cntUS");
+      if (elAll) elAll.textContent = totalAll;
+      if (elS) elS.textContent = totalS;
+      if (elUS) elUS.textContent = totalUS;
 
-      const pAll = document.getElementById("pill-ALL");
-      const pS = document.getElementById("pill-S");
-      const pUS = document.getElementById("pill-US");
-
-      pAll.textContent = `SEMUA (${countAll})`;
-      pS.textContent = `SIAP / S (${countS})`;
-      pUS.textContent = `RUSAK / US (${countUS})`;
-
-      pAll.className = "pill-btn" + (statusFilter === "ALL" ? " active" : "");
-      pS.className = "pill-btn" + (statusFilter === "S" ? " active-s" : "");
-      pUS.className = "pill-btn" + (statusFilter === "US" ? " active-us" : "");
-
-      const finalRows = unitMatched.filter(r => statusFilter === "ALL" || r.status === statusFilter);
-      const listEl = document.getElementById("cardsList");
-
-      if (!finalRows.length) {
-        listEl.innerHTML = `<div class="panel-box" style="text-align:center;color:var(--text-muted);">Tidak ada data parasut yang sesuai filter.</div>`;
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="tactical-card border border-[#334155] rounded-2xl p-8 text-center">
+            <div class="text-sm font-black text-white">TIDAK ADA DATA DITEMUKAN</div>
+            <div class="text-xs text-[#94A3B8] mt-1">Ubah kata kunci pencarian, satuan, atau filter kondisi.</div>
+          </div>`;
         return;
       }
 
-      listEl.innerHTML = finalRows.map((r) => buildCardHtml(r)).join("");
-    }
+      container.innerHTML = filtered.map(item => {
+        const norm = normalizeItemFields(item);
+        const badgeCls = norm.isUS
+          ? "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/40"
+          : norm.isS
+            ? "bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]/40"
+            : "bg-[#334155]/40 text-[#CBD5E1] border-[#475569]";
+        const badgeLabel = norm.isUS ? "US / RUSAK" : norm.isS ? "S / SIAP" : (norm.kondisiRaw || "-");
 
-    function buildCardHtml(r) {
-      const expNum = parseInt(r.expired, 10);
-      let expClass = "exp-warn";
-      if (!isNaN(expNum) && expNum <= CURRENT_YEAR) expClass = "exp-dead";
+        const extraHtml = norm.extraFields.length > 0
+          ? `<div class="col-span-2 pt-1.5 mt-1 border-t border-[#1E293B] flex flex-wrap gap-1.5">
+              ${norm.extraFields.map(ef => `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#090D16] border border-[#1E293B] text-[#CBD5E1]">${escapeHtml(ef.label)}: <strong class="text-white">${escapeHtml(ef.value)}</strong></span>`).join("")}
+            </div>`
+          : "";
 
-      const stLabel = r.status === "S" ? "S / SIAP" : "US / RUSAK";
-      const stClass = r.status === "S" ? "s" : "us";
-
-      return `
-        <div class="chute-card">
-          <div class="card-top">
-            <div>
-              <div class="unit-label">${escapeHtml(r.satuan)}</div>
-              <div class="chute-type">${escapeHtml(r.jenis)}</div>
+        return `
+          <div onclick="openEditModal(${item.rowIndex})"
+            class="tactical-card border border-[#334155] hover:border-[#0EA5E9] active:scale-[0.99] rounded-2xl p-3.5 cursor-pointer transition">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-black text-[#38BDF8] uppercase tracking-wide truncate">${escapeHtml(item.unit)}</div>
+                <div class="text-base font-black text-white leading-snug mt-0.5">${escapeHtml(norm.jenis)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg border text-[11px] font-black shrink-0 ${badgeCls}">${escapeHtml(badgeLabel)}</span>
             </div>
-            <span class="status-tag ${stClass}" onclick="openEditModal(${r._idx})" title="Ketuk untuk ubah status">${stLabel}</span>
-          </div>
-          <div class="card-grid">
-            <div class="meta-item">SN Utama: <strong>${escapeHtml(r.snUtama)}</strong></div>
-            <div class="meta-item">SN Cad: <strong>${escapeHtml(r.snCad)}</strong></div>
-            <div class="meta-item">Thn Buat: <strong>${escapeHtml(r.thnBuat)}</strong></div>
-            <div class="meta-item">Loncatan: <strong>${escapeHtml(r.loncatan)}</strong></div>
-            <div class="meta-item">Expired: <strong class="${expClass}">${escapeHtml(r.expired)}</strong></div>
-            <div class="meta-item">Ket: <strong>${escapeHtml(r.ket)}</strong></div>
-          </div>
-        </div>
-      `;
+
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[#94A3B8]">
+              <div>SN Utama: <strong class="text-white">${escapeHtml(norm.snUtama)}</strong></div>
+              <div>SN Cad: <strong class="text-white">${escapeHtml(norm.snCad)}</strong></div>
+              <div>Thn Buat: <strong class="text-white">${escapeHtml(norm.tahun)}</strong></div>
+              <div>Loncatan: <strong class="text-white">${escapeHtml(norm.loncatan)}</strong></div>
+              <div>Expired: <strong class="text-[#F59E0B]">${escapeHtml(item.expiredYear || "-")}</strong></div>
+              <div class="truncate">Ket: <strong class="text-white">${escapeHtml(norm.ket)}</strong></div>
+              ${extraHtml}
+            </div>
+          </div>`;
+      }).join("");
     }
 
-    function getFilteredExpiredRows() {
-      const yr = document.getElementById("yearFilter").value;
-      const unit = document.getElementById("expSatuanFilter").value;
-      return allRows.filter(r => {
-        const matchYear = yr === "ALL" ? /^\d{4}$/.test(r.expired) : r.expired === yr;
-        const matchUnit = unit === "ALL" || r.satuan === unit;
-        return matchYear && matchUnit;
+    function getFilteredExpiredItems() {
+      const unit = document.getElementById("expiredUnitFilter")?.value || "";
+      const yr = appState.selectedExpiredYear;
+      return (appState.items || []).filter(item => {
+        if (unit && item.unit !== unit) return false;
+        if (yr === "ALL") return String(item.expiredYear || "").trim() !== "";
+        if (yr === "NONE") return String(item.expiredYear || "").trim() === "";
+        return String(item.expiredYear || "").trim() === yr;
       });
     }
 
     function renderExpiredTab() {
-      const rows = getFilteredExpiredRows();
-      const container = document.getElementById("expiredList");
-      if (!rows.length) {
-        container.innerHTML = `<div class="panel-box" style="text-align:center;color:var(--text-muted);">Tidak ada data pada tahun tersebut.</div>`;
-        return;
-      }
-      container.innerHTML = rows.map(r => buildCardHtml(r)).join("");
-    }
+      const pillsEl = document.getElementById("expiredYearPills");
+      const listEl = document.getElementById("expiredListContainer");
+      if (!pillsEl || !listEl) return;
 
-    function renderRekapTab() {
-      const units = [...new Set(allRows.map(r => r.satuan))].sort();
-      const tbody = document.getElementById("rekapTableBody");
+      const unit = document.getElementById("expiredUnitFilter")?.value || "";
+      const unitItems = (appState.items || []).filter(i => !unit || i.unit === unit);
 
-      let grandTotal = 0, grandS = 0, grandUS = 0, grandExp = 0;
-
-      const html = units.map(u => {
-        const uRows = allRows.filter(r => r.satuan === u);
-        const tot = uRows.length;
-        const s = uRows.filter(r => r.status === "S").length;
-        const us = uRows.filter(r => r.status === "US").length;
-        const exp = uRows.filter(r => {
-          const y = parseInt(r.expired, 10);
-          return !isNaN(y) && y <= CURRENT_YEAR;
-        }).length;
-
-        grandTotal += tot;
-        grandS += s;
-        grandUS += us;
-        grandExp += exp;
-
-        return `
-          <tr>
-            <td><strong>${escapeHtml(u)}</strong></td>
-            <td class="num">${tot}</td>
-            <td class="num" style="color:var(--status-s);font-weight:700;">${s}</td>
-            <td class="num" style="color:#f87171;font-weight:700;">${us}</td>
-            <td class="num" style="color:var(--accent-amber);font-weight:700;">${exp}</td>
-          </tr>
-        `;
-      }).join("");
-
-      tbody.innerHTML = html + `
-        <tr style="background:rgba(29,155,240,0.12);font-weight:800;">
-          <td>TOTAL KESELURUHAN</td>
-          <td class="num">${grandTotal}</td>
-          <td class="num" style="color:var(--status-s);">${grandS}</td>
-          <td class="num" style="color:#f87171;">${grandUS}</td>
-          <td class="num" style="color:var(--accent-amber);">${grandExp}</td>
-        </tr>
-      `;
-    }
-
-    // Laporan WA Expired (menampilkan tahun expired & jenis parasut per satuan)
-    function copyExpiredWA() {
-      const rows = getFilteredExpiredRows();
-      const yr = document.getElementById("yearFilter").value;
-      const title = yr === "ALL" ? "DATA EXPIRED CHUTE KORPASGAT" : `DATA EXPIRED CHUTE THN ${yr} — KORPASGAT`;
-
-      const byUnit = {};
-      rows.forEach(r => {
-        if (!byUnit[r.satuan]) byUnit[r.satuan] = {};
-        const key = `${r.jenis} (Exp ${r.expired})`;
-        byUnit[r.satuan][key] = (byUnit[r.satuan][key] || 0) + 1;
+      const yearCounts = {};
+      let totalWithExp = 0;
+      let totalWithoutExp = 0;
+      unitItems.forEach(i => {
+        const y = String(i.expiredYear || "").trim();
+        if (y) {
+          yearCounts[y] = (yearCounts[y] || 0) + 1;
+          totalWithExp++;
+        } else {
+          totalWithoutExp++;
+        }
       });
 
-      let text = `*${title}*\nTotal: ${rows.length} Unit\n\n`;
-      Object.keys(byUnit).sort().forEach((u, i) => {
-        text += `*${i + 1}. ${u}*\n`;
-        Object.entries(byUnit[u]).forEach(([k, v]) => {
-          text += `   - ${k}: ${v} unit\n`;
+      const allPillCls = appState.selectedExpiredYear === "ALL"
+        ? "bg-[#F59E0B] text-[#1C1102] border-[#F59E0B]"
+        : "bg-[#090D16] text-[#CBD5E1] border-[#334155]";
+
+      let pillsHtml = `<button type="button" onclick="selectExpiredYear('ALL')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black transition ${allPillCls}">SEMUA EXP (${totalWithExp})</button>`;
+
+      EXPIRED_YEARS.forEach(y => {
+        const cnt = yearCounts[y] || 0;
+        const active = appState.selectedExpiredYear === y;
+        const cls = active
+          ? "bg-[#F59E0B] text-[#1C1102] border-[#F59E0B]"
+          : cnt > 0
+            ? "bg-[#1E293B] text-white border-[#475569]"
+            : "bg-[#090D16] text-[#64748B] border-[#1E293B]";
+        pillsHtml += `<button type="button" onclick="selectExpiredYear('${y}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black transition ${cls}">${y} (${cnt})</button>`;
+      });
+
+      const nonePillCls = appState.selectedExpiredYear === "NONE"
+        ? "bg-[#F59E0B] text-[#1C1102] border-[#F59E0B]"
+        : "bg-[#090D16] text-[#94A3B8] border-[#334155]";
+      pillsHtml += `<button type="button" onclick="selectExpiredYear('NONE')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black transition ${nonePillCls}">TANPA EXP (${totalWithoutExp})</button>`;
+
+      pillsEl.innerHTML = pillsHtml;
+
+      const items = getFilteredExpiredItems();
+      let sCnt = 0, usCnt = 0;
+      items.forEach(i => {
+        const n = normalizeItemFields(i);
+        if (n.isS) sCnt++;
+        if (n.isUS) usCnt++;
+      });
+
+      document.getElementById("expStatTotal").textContent = items.length;
+      document.getElementById("expStatS").textContent = sCnt;
+      document.getElementById("expStatUS").textContent = usCnt;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="tactical-card border border-[#334155] rounded-2xl p-6 text-center text-xs font-bold text-[#94A3B8]">
+            Tidak ada data parasut pada filter tahun expired ini.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const norm = normalizeItemFields(item);
+        const badgeCls = norm.isUS ? "text-[#FCA5A5] bg-[#EF4444]/15 border-[#EF4444]/40" : "text-[#6EE7B7] bg-[#10B981]/15 border-[#10B981]/40";
+        return `
+          <div onclick="openEditModal(${item.rowIndex})"
+            class="tactical-card border border-[#334155] hover:border-[#F59E0B] rounded-2xl p-3.5 cursor-pointer transition">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <div class="text-[10px] font-black text-[#38BDF8] uppercase">${escapeHtml(item.unit)}</div>
+                <div class="text-sm font-black text-white">${escapeHtml(norm.jenis)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded bg-[#F59E0B]/20 border border-[#F59E0B]/50 text-[#FCD34D] text-[11px] font-black">
+                  EXP: ${escapeHtml(item.expiredYear || "-")}
+                </span>
+                <span class="px-2 py-0.5 rounded border text-[11px] font-black ${badgeCls}">
+                  ${norm.isUS ? "US" : norm.isS ? "S" : "-"}
+                </span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs text-[#94A3B8]">
+              <div>SN Utama: <strong class="text-white">${escapeHtml(norm.snUtama)}</strong></div>
+              <div>SN Cad: <strong class="text-white">${escapeHtml(norm.snCad)}</strong></div>
+              <div>Thn Buat: <strong class="text-white">${escapeHtml(norm.tahun)}</strong></div>
+              <div>Loncatan: <strong class="text-white">${escapeHtml(norm.loncatan)}</strong></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderRekap() {
+      const items = appState.items || [];
+      let total = items.length, s = 0, us = 0, exp = 0;
+      const byJenis = {};
+
+      items.forEach(item => {
+        const norm = normalizeItemFields(item);
+        if (norm.isS) s++;
+        if (norm.isUS) us++;
+        if (String(item.expiredYear || "").trim() !== "") exp++;
+
+        const jKey = norm.jenis.toUpperCase();
+        if (!byJenis[jKey]) byJenis[jKey] = { total: 0, s: 0, us: 0 };
+        byJenis[jKey].total++;
+        if (norm.isS) byJenis[jKey].s++;
+        if (norm.isUS) byJenis[jKey].us++;
+      });
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statS").textContent = s;
+      document.getElementById("statUS").textContent = us;
+      document.getElementById("statExp").textContent = exp;
+
+      const listEl = document.getElementById("rekapJenisList");
+      const sortedJenis = Object.entries(byJenis).sort((a, b) => b[1].total - a[1].total);
+      if (sortedJenis.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-[#94A3B8]">Belum ada data untuk direkap.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = `<div class="divide-y divide-[#1E293B]">` + sortedJenis.map(([jenis, st]) => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="text-xs font-black text-white truncate">${escapeHtml(jenis)}</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-black shrink-0">
+            <span class="px-2 py-0.5 rounded bg-[#10B981]/15 text-[#6EE7B7]">S: ${st.s}</span>
+            <span class="px-2 py-0.5 rounded bg-[#EF4444]/15 text-[#FCA5A5]">US: ${st.us}</span>
+            <span class="px-2 py-0.5 rounded bg-[#0EA5E9]/20 text-[#38BDF8]">JML: ${st.total}</span>
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    // =========================================================================
+    // 8. EKSPOR EXCEL (.XLS) & KIRIM WHATSAPP (EXPIRED & REKAP)
+    // =========================================================================
+    function exportExpiredExcel() {
+      const items = getFilteredExpiredItems();
+      if (items.length === 0) {
+        showToast("Tidak ada data expired untuk dicetak", "error");
+        return;
+      }
+
+      const rowsHtml = items.map((item, idx) => {
+        const n = normalizeItemFields(item);
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(item.unit)}</td>
+          <td>${escapeHtml(n.jenis)}</td>
+          <td>${escapeHtml(n.snUtama)}</td>
+          <td>${escapeHtml(n.snCad)}</td>
+          <td>${escapeHtml(n.tahun)}</td>
+          <td>${escapeHtml(n.loncatan)}</td>
+          <td>${n.isUS ? "US" : n.isS ? "S" : "-"}</td>
+          <td>${escapeHtml(item.expiredYear || "-")}</td>
+          <td>${escapeHtml(n.ket)}</td>
+        </tr>`;
+      }).join("");
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <h3>LAPORAN DATA PARASUT EXPIRED — KORPASGAT</h3>
+          <table border="1" cellpadding="5" cellspacing="0">
+            <tr style="background:#0B1120;color:#FFFFFF;font-weight:bold;">
+              <th>NO</th><th>SATUAN</th><th>JENIS PARASUT</th><th>SN UTAMA</th><th>SN CADANGAN</th>
+              <th>THN BUAT</th><th>JUMLAH LONCATAN</th><th>KONDISI</th><th>TAHUN EXPIRED</th><th>KETERANGAN</th>
+            </tr>
+            ${rowsHtml}
+          </table>
+        </body></html>`;
+
+      const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      triggerDownloadBlob(blob, `Laporan_Expired_Chute_${appState.selectedExpiredYear}.xls`);
+      showToast("File Excel Expired berhasil diunduh");
+    }
+
+    function sendExpiredWhatsApp() {
+      const unitFilterVal = document.getElementById("expiredUnitFilter")?.value || "";
+      const yrFilterVal = appState.selectedExpiredYear;
+
+      // Khusus menampilkan parasut yang memiliki tahun expired
+      const items = (appState.items || []).filter(item => {
+        const expYr = String(item.expiredYear || "").trim();
+        if (!expYr) return false;
+        if (unitFilterVal && item.unit !== unitFilterVal) return false;
+        if (yrFilterVal !== "ALL" && yrFilterVal !== "NONE" && expYr !== yrFilterVal) return false;
+        return true;
+      });
+
+      if (items.length === 0) {
+        showToast("Tidak ada data parasut expired untuk dikirim", "error");
+        return;
+      }
+
+      const byUnit = {};
+      const byChuteAndYear = {};
+
+      items.forEach(item => {
+        const norm = normalizeItemFields(item);
+        const unit = item.unit || "TANPA SATUAN";
+        const jenis = norm.jenis.toUpperCase();
+        const expYr = String(item.expiredYear || "").trim();
+
+        if (!byUnit[unit]) byUnit[unit] = { total: 0, details: {} };
+        byUnit[unit].total++;
+        const unitChuteKey = `${jenis} (Exp ${expYr})`;
+        byUnit[unit].details[unitChuteKey] = (byUnit[unit].details[unitChuteKey] || 0) + 1;
+
+        if (!byChuteAndYear[jenis]) byChuteAndYear[jenis] = { total: 0, years: {} };
+        byChuteAndYear[jenis].total++;
+        byChuteAndYear[jenis].years[expYr] = (byChuteAndYear[jenis].years[expYr] || 0) + 1;
+      });
+
+      let text = `*LAPORAN PARASUT EXPIRED — KORPASGAT*\n`;
+      if (yrFilterVal !== "ALL" && yrFilterVal !== "NONE") text += `Filter Tahun: *${yrFilterVal}*\n`;
+      if (unitFilterVal) text += `Satuan: *${unitFilterVal}*\n`;
+      text += `\n*1. JUMLAH TIAP SATUAN:*\n`;
+
+      Object.entries(byUnit).forEach(([uName, uData], idx) => {
+        text += `${idx + 1}. *${uName}*: *${uData.total} Unit*\n`;
+        Object.entries(uData.details).forEach(([cLabel, cnt]) => {
+          text += `   - ${cLabel}: ${cnt}\n`;
         });
       });
 
-      navigator.clipboard.writeText(text.trim());
-      showToast("Laporan Expired disalin untuk WhatsApp");
-    }
-
-    function exportExpiredExcel() {
-      const rows = getFilteredExpiredRows().map((r, i) => ({
-        No: i + 1,
-        Satuan: r.satuan,
-        "Jenis Chute": r.jenis,
-        "SN Utama": r.snUtama,
-        "SN Cadangan": r.snCad,
-        "Thn Buat": r.thnBuat,
-        Loncatan: r.loncatan,
-        Expired: r.expired,
-        Status: r.status,
-        Keterangan: r.ket
-      }));
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Expired_Chute");
-      XLSX.writeFile(wb, `Expired_Chute_Korpasgat_${Date.now()}.xlsx`);
-    }
-
-    function copyRekapWA() {
-      const units = [...new Set(allRows.map(r => r.satuan))].sort();
-      let text = `*REKAPITULASI CHUTE KORPASGAT*\nTotal: ${allRows.length} Unit\n\n`;
-      units.forEach((u, i) => {
-        const uRows = allRows.filter(r => r.satuan === u);
-        const s = uRows.filter(r => r.status === "S").length;
-        const us = uRows.filter(r => r.status === "US").length;
-        const exp = uRows.filter(r => parseInt(r.expired, 10) <= CURRENT_YEAR).length;
-        text += `${i + 1}. *${u}*: Total ${uRows.length} (S: ${s} | US: ${us} | Exp: ${exp})\n`;
+      text += `\n*2. JUMLAH PER TIPE PARASUT & TAHUN EXPIRED:*\n`;
+      Object.entries(byChuteAndYear).sort((a, b) => b[1].total - a[1].total).forEach(([jenis, info], idx) => {
+        const yearBreakdown = Object.entries(info.years)
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([y, c]) => `Thn ${y}: ${c}`)
+          .join(", ");
+        text += `${idx + 1}. *${jenis}* = *${info.total} Unit* (${yearBreakdown})\n`;
       });
-      navigator.clipboard.writeText(text.trim());
-      showToast("Rekapitulasi disalin untuk WhatsApp");
+
+      text += `\n*3. JUMLAH TOTAL KESELURUHAN:*\n`;
+      text += `• Total Satuan Terdampak: *${Object.keys(byUnit).length} Satuan*\n`;
+      text += `• Total Parasut Expired: *${items.length} Unit*\n`;
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function buildRekapSummaryData() {
+      const items = appState.items || [];
+      let totalAll = 0, totalS = 0, totalUS = 0, totalExp = 0;
+      const expByYearGlobal = {};
+      const byChuteGlobal = {};
+      const byUnit = {};
+
+      items.forEach(item => {
+        const norm = normalizeItemFields(item);
+        const unit = item.unit || "TANPA SATUAN";
+        const jenis = norm.jenis.toUpperCase();
+        const expYr = String(item.expiredYear || "").trim();
+
+        totalAll++;
+        if (norm.isS) totalS++;
+        if (norm.isUS) totalUS++;
+        if (expYr) {
+          totalExp++;
+          expByYearGlobal[expYr] = (expByYearGlobal[expYr] || 0) + 1;
+        }
+
+        if (!byChuteGlobal[jenis]) {
+          byChuteGlobal[jenis] = { total: 0, s: 0, us: 0, expYears: {} };
+        }
+        byChuteGlobal[jenis].total++;
+        if (norm.isS) byChuteGlobal[jenis].s++;
+        if (norm.isUS) byChuteGlobal[jenis].us++;
+        if (expYr) {
+          byChuteGlobal[jenis].expYears[expYr] = (byChuteGlobal[jenis].expYears[expYr] || 0) + 1;
+        }
+
+        if (!byUnit[unit]) {
+          byUnit[unit] = { total: 0, s: 0, us: 0, exp: 0, expYears: {}, chutes: {} };
+        }
+        byUnit[unit].total++;
+        if (norm.isS) byUnit[unit].s++;
+        if (norm.isUS) byUnit[unit].us++;
+        if (expYr) {
+          byUnit[unit].exp++;
+          byUnit[unit].expYears[expYr] = (byUnit[unit].expYears[expYr] || 0) + 1;
+        }
+
+        if (!byUnit[unit].chutes[jenis]) {
+          byUnit[unit].chutes[jenis] = { total: 0, s: 0, us: 0, expYears: {} };
+        }
+        byUnit[unit].chutes[jenis].total++;
+        if (norm.isS) byUnit[unit].chutes[jenis].s++;
+        if (norm.isUS) byUnit[unit].chutes[jenis].us++;
+        if (expYr) {
+          byUnit[unit].chutes[jenis].expYears[expYr] = (byUnit[unit].chutes[jenis].expYears[expYr] || 0) + 1;
+        }
+      });
+
+      return { totalAll, totalS, totalUS, totalExp, expByYearGlobal, byChuteGlobal, byUnit };
+    }
+
+    function formatYearMap(yearMap) {
+      const entries = Object.entries(yearMap).sort((a, b) => a[0].localeCompare(b[0]));
+      if (entries.length === 0) return "Tidak ada";
+      return entries.map(([y, c]) => `${y} (${c})`).join(", ");
     }
 
     function exportRekapExcel() {
-      const units = [...new Set(allRows.map(r => r.satuan))].sort();
-      const summary = units.map((u, i) => {
-        const uRows = allRows.filter(r => r.satuan === u);
-        return {
-          No: i + 1,
-          Satuan: u,
-          Total: uRows.length,
-          "Siap (S)": uRows.filter(r => r.status === "S").length,
-          "Rusak (US)": uRows.filter(r => r.status === "US").length,
-          [`Expired <= ${CURRENT_YEAR}`]: uRows.filter(r => parseInt(r.expired, 10) <= CURRENT_YEAR).length
-        };
-      });
-      const ws = XLSX.utils.json_to_sheet(summary);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Rekap_Satuan");
-      XLSX.writeFile(wb, `Rekap_Chute_Korpasgat_${Date.now()}.xlsx`);
+      const data = buildRekapSummaryData();
+      if (data.totalAll === 0) {
+        showToast("Belum ada data untuk dicetak ke Excel", "error");
+        return;
+      }
+
+      const unitRows = Object.entries(data.byUnit).map(([uName, u], idx) => {
+        const chuteList = Object.entries(u.chutes).map(([cName, c]) =>
+          `${cName}: Total ${c.total} (S:${c.s}, US:${c.us}, Exp: ${formatYearMap(c.expYears)})`
+        ).join("<br/>");
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(uName)}</td>
+          <td>${u.total}</td>
+          <td>${u.s}</td>
+          <td>${u.us}</td>
+          <td>${u.exp}</td>
+          <td>${escapeHtml(formatYearMap(u.expYears))}</td>
+          <td>${chuteList}</td>
+        </tr>`;
+      }).join("");
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <h3>REKAPITULASI KONDISI & EXPIRED PARASUT — KORPASGAT</h3>
+          <p>Total Keseluruhan: <b>${data.totalAll}</b> | Kondisi S: <b>${data.totalS}</b> | Kondisi US: <b>${data.totalUS}</b> | Total Expired: <b>${data.totalExp}</b> (${escapeHtml(formatYearMap(data.expByYearGlobal))})</p>
+          <table border="1" cellpadding="5" cellspacing="0">
+            <tr style="background:#0B1120;color:#FFFFFF;font-weight:bold;">
+              <th>NO</th><th>SATUAN</th><th>TOTAL</th><th>S</th><th>US</th><th>EXPIRED</th><th>DETAIL EXPIRED PER TAHUN</th><th>RINCIAN NAMA PARASUT</th>
+            </tr>
+            ${unitRows}
+          </table>
+        </body></html>`;
+
+      const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      triggerDownloadBlob(blob, "Rekap_Kondisi_Chute_Korpasgat.xls");
+      showToast("Excel Rekap berhasil diunduh");
     }
 
-    // Two-Way Sync Update Status & Keterangan
-    function openEditModal(rowIdx) {
-      const item = allRows.find(r => r._idx === rowIdx);
+    function sendRekapWhatsApp() {
+      const data = buildRekapSummaryData();
+      if (data.totalAll === 0) {
+        showToast("Belum ada data untuk dikirim ke WhatsApp", "error");
+        return;
+      }
+
+      let text = `*REKAPITULASI PARASUT — KORPASGAT*\n\n`;
+      text += `*1. TOTAL KESELURUHAN:*\n`;
+      text += `• Total Parasut: *${data.totalAll} Unit*\n`;
+      text += `• Kondisi S (Siap): *${data.totalS} Unit*\n`;
+      text += `• Kondisi US (Rusak): *${data.totalUS} Unit*\n`;
+      text += `• Total Expired: *${data.totalExp} Unit*\n`;
+      text += `• Rincian Expired/Thn: ${formatYearMap(data.expByYearGlobal)}\n\n`;
+
+      text += `*2. RINCIAN PER NAMA PARASUT (S, US & EXPIRED/THN):*\n`;
+      Object.entries(data.byChuteGlobal).sort((a, b) => b[1].total - a[1].total).forEach(([cName, c], idx) => {
+        text += `${idx + 1}. *${cName}* (Total: ${c.total}) — S: ${c.s}, US: ${c.us} | Exp: ${formatYearMap(c.expYears)}\n`;
+      });
+
+      text += `\n*3. RINCIAN PER SATUAN:*\n`;
+      Object.entries(data.byUnit).forEach(([uName, u], idx) => {
+        text += `${idx + 1}. *${uName}* (Total: ${u.total} | S: ${u.s} | US: ${u.us} | Exp: ${u.exp})\n`;
+        Object.entries(u.chutes).forEach(([cName, c]) => {
+          text += `   - ${cName}: S=${c.s}, US=${c.us}, Exp=${formatYearMap(c.expYears)}\n`;
+        });
+      });
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    }
+
+    // =========================================================================
+    // 9. MODAL EDIT & SIMULASI KOLOM BARU
+    // =========================================================================
+    function openEditModal(rowIndex) {
+      const item = (appState.items || []).find(i => i.rowIndex === rowIndex);
       if (!item) return;
-      editingRowIndex = rowIdx;
-      document.getElementById("modalTitle").textContent = `${item.satuan} — ${item.jenis}`;
-      document.getElementById("modalSub").textContent = `SN Utama: ${item.snUtama} | SN Cad: ${item.snCad}`;
-      document.getElementById("modalStatus").value = item.status;
-      document.getElementById("modalKet").value = item.ket === "-" ? "" : item.ket;
-      document.getElementById("editModal").classList.add("open");
+
+      appState.editingRowIndex = rowIndex;
+      const norm = normalizeItemFields(item);
+      document.getElementById("editUnitLabel").textContent = item.unit || "SATUAN";
+      document.getElementById("editTitleLabel").textContent = norm.jenis || "DETAIL CHUTE";
+      document.getElementById("editExpiredSelect").value = item.expiredYear || "";
+
+      const fieldsContainer = document.getElementById("dynamicEditFields");
+      fieldsContainer.innerHTML = (appState.columns || []).map(col => {
+        const val = item.fields?.[col.key] ?? "";
+        return `
+          <div>
+            <label class="block text-[11px] font-extrabold text-[#94A3B8] uppercase mb-1">${escapeHtml(col.label)}</label>
+            <input type="text" data-col-key="${escapeHtml(col.key)}" value="${escapeHtml(val)}"
+              class="edit-field-input w-full bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-sm font-semibold text-white outline-none" />
+          </div>`;
+      }).join("");
+
+      document.getElementById("editModal").classList.remove("hidden");
     }
 
     function closeModal() {
-      document.getElementById("editModal").classList.remove("open");
-      editingRowIndex = null;
+      document.getElementById("editModal").classList.add("hidden");
+      appState.editingRowIndex = null;
     }
 
-    async function saveRowUpdate() {
-      if (editingRowIndex === null) return;
-      const item = allRows.find(r => r._idx === editingRowIndex);
-      if (!item) return;
+    async function submitEdit() {
+      const rowIndex = appState.editingRowIndex;
+      if (!rowIndex) return;
 
-      const newStatus = document.getElementById("modalStatus").value;
-      const newKet = document.getElementById("modalKet").value.trim() || "-";
+      const updatedFields = {};
+      document.querySelectorAll(".edit-field-input").forEach(inp => {
+        updatedFields[inp.dataset.colKey] = inp.value;
+      });
+      const updatedExp = document.getElementById("editExpiredSelect").value;
 
-      item.status = newStatus;
-      item.ket = newKet;
+      const target = appState.items.find(i => i.rowIndex === rowIndex);
+      if (target) {
+        target.fields = updatedFields;
+        target.expiredYear = updatedExp;
+      }
+
       closeModal();
       renderAll();
-      showToast("Menyimpan perubahan ke Google Sheets...");
+
+      if (appState.isDemoMode) {
+        showToast("Perubahan disimpan (Mode Demo Lokal)");
+        return;
+      }
 
       try {
-        await fetch(getGasUrl(), {
+        showToast("Menyimpan ke Google Sheet...");
+        await fetch(appState.scriptUrl, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "update",
-            row: item._idx,
-            snUtama: item.snUtama,
-            status: newStatus,
-            ket: newKet
+            rowIndex,
+            fields: updatedFields,
+            expiredYear: updatedExp
           })
         });
-        showToast("Perubahan terkirim ke Google Sheets");
-      } catch (e) {
-        showToast("Tersimpan lokal, cek koneksi untuk sinkron");
+        showToast("Perubahan terkirim! Menyinkronkan ulang...");
+        setTimeout(() => syncNow(true), 1200);
+      } catch (err) {
+        showToast("Gagal mengirim perubahan: " + err.message, "error");
       }
     }
 
-    function switchTab(tab) {
-      ["data", "expired", "rekap"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
-        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
-      });
+    function simulateNewColumn() {
+      const input = document.getElementById("simNewColInput");
+      const label = (input?.value || "").trim().toUpperCase();
+      if (!label) {
+        showToast("Masukkan nama kolom baru terlebih dahulu", "error");
+        return;
+      }
+      const newKey = "col_sim_" + Date.now();
+      appState.columns.push({ key: newKey, label });
+      if (appState.items.length > 0) {
+        appState.items[0].fields[newKey] = "OK / TERDATA";
+      }
+      input.value = "";
+      renderAll();
+      showToast(`Kolom "${label}" berhasil ditambahkan`);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    // =========================================================================
+    // 10. PENGATURAN URL APPS SCRIPT & INISIALISASI HALAMAN
+    // =========================================================================
+    function saveBannerScriptUrl() {
+      const val = (document.getElementById("quickBannerScriptUrl")?.value || "").trim();
+      if (!val || !val.startsWith("https://")) {
+        showToast("Masukkan URL Web App Apps Script yang valid (https://...)", "error");
+        return;
+      }
+      appState.scriptUrl = val;
+      localStorage.setItem(STORAGE_URL_KEY, val);
+      const inp = document.getElementById("scriptUrlInput");
+      if (inp) inp.value = val;
+      syncNow(false);
     }
 
-    // Inisialisasi Awal
-    document.getElementById("gasUrlInput").value = getGasUrl();
-    const initialCache = localStorage.getItem(STORAGE_KEY_DATA);
-    if (initialCache) {
-      try {
-        const parsed = JSON.parse(initialCache);
-        allRows = parsed.rows || [];
-        populateDropdowns();
-        renderAll();
-      } catch (_) {}
+    function saveScriptUrl() {
+      const val = (document.getElementById("scriptUrlInput")?.value || "").trim();
+      if (!val || !val.startsWith("https://")) {
+        showToast("Masukkan URL Web App Apps Script yang valid (https://...)", "error");
+        return;
+      }
+      appState.scriptUrl = val;
+      localStorage.setItem(STORAGE_URL_KEY, val);
+      const bannerInp = document.getElementById("quickBannerScriptUrl");
+      if (bannerInp) bannerInp.value = val;
+      syncNow(false);
     }
-    syncData(false);
+
+    function resetToDefaultUrl() {
+      localStorage.removeItem(STORAGE_URL_KEY);
+      appState.scriptUrl = DEFAULT_SCRIPT_URL;
+      const inp = document.getElementById("scriptUrlInput");
+      if (inp) inp.value = DEFAULT_SCRIPT_URL;
+      const bannerInp = document.getElementById("quickBannerScriptUrl");
+      if (bannerInp) bannerInp.value = DEFAULT_SCRIPT_URL;
+      syncNow(false);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const inp = document.getElementById("scriptUrlInput");
+      if (inp) inp.value = appState.scriptUrl;
+      const bannerInp = document.getElementById("quickBannerScriptUrl");
+      if (bannerInp) {
+        bannerInp.value = appState.scriptUrl;
+      }
+      renderAll();
+      syncNow(true);
+      setInterval(() => {
+        if (!document.hidden && !appState.editingRowIndex) {
+          syncNow(true);
+        }
+      }, 15000);
+    });
   </script>
 </body>
 </html>
