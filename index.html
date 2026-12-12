@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>USIA CHUTE — KORPASGAT</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * {
@@ -72,7 +74,7 @@
           class="px-2.5 py-1 rounded-lg bg-[#111827] border border-[#EF4444]/60 text-[11px] font-extrabold text-amber-300 hover:text-white">
           ↗ Cek URL Apps Script di Tab Baru
         </a>
-        <button type="button" onclick="switchTab('tabRekap', document.querySelectorAll('.nav-btn')[3])"
+        <button type="button" onclick="switchTab('tabRekap', document.querySelectorAll('.nav-btn')[2])"
           class="px-2.5 py-1 rounded-lg bg-[#111827] border border-[#334155] text-[11px] font-extrabold text-white">
           Pengaturan Koneksi
         </button>
@@ -115,11 +117,22 @@
         </button>
       </div>
 
+      <!-- Tombol Cetak PDF Data Chute -->
+      <div>
+        <button type="button" onclick="exportDataPdf()"
+          class="w-full py-2.5 px-3 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.99] text-white font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          CETAK PDF DATA CHUTE (.PDF)
+        </button>
+      </div>
+
       <!-- Daftar Kartu Data Chute -->
       <div id="listContainer" class="space-y-2.5 pt-1"></div>
     </section>
 
-    <!-- ==================== TAB EXPIRED PER TAHUN ==================== -->
+    <!-- ==================== TAB 2: EXPIRED PER TAHUN ==================== -->
     <section id="tabExpired" class="hidden space-y-3.5">
       <div class="bg-[#111827] border-2 border-[#334155] rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-[#1E293B] pb-2.5">
@@ -141,21 +154,28 @@
         <!-- Grid Tombol Tahun Expired & Jumlah Unit -->
         <div id="expiredYearGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
 
-        <!-- Tombol Cetak Excel & Kirim WA -->
-        <div class="grid grid-cols-2 gap-2 pt-1">
+        <!-- Tombol Cetak Excel, PDF & Kirim WA -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
           <button type="button" onclick="exportExpiredExcel()"
-            class="py-2.5 px-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] active:scale-[0.99] text-[#04131E] font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            class="py-2.5 px-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] active:scale-[0.99] text-[#04131E] font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
             </svg>
-            CETAK EXCEL (.XLS)
+            EXCEL (.XLS)
+          </button>
+          <button type="button" onclick="exportExpiredPdf()"
+            class="py-2.5 px-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.99] text-white font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+            PDF (.PDF)
           </button>
           <button type="button" onclick="sendExpiredWhatsApp()"
-            class="py-2.5 px-3 rounded-xl bg-[#10B981] hover:bg-[#059669] active:scale-[0.99] text-[#032216] font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            class="py-2.5 px-2 rounded-xl bg-[#10B981] hover:bg-[#059669] active:scale-[0.99] text-[#032216] font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
-            KIRIM WA (SATUAN)
+            KIRIM WA
           </button>
         </div>
       </div>
@@ -176,22 +196,30 @@
         </div>
       </div>
 
-      <!-- Tombol Cetak Excel & Kirim WA -->
-      <div class="grid grid-cols-2 gap-2.5">
+      <!-- Tombol Cetak Excel, PDF & Kirim WA -->
+      <div class="grid grid-cols-3 gap-2">
         <button type="button" onclick="exportExpiredExcel()"
-          class="py-3 px-3 rounded-xl bg-[#10B981] hover:bg-[#059669] active:scale-[0.99] text-[#032216] font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          class="py-3 px-2 rounded-xl bg-[#10B981] hover:bg-[#059669] active:scale-[0.99] text-[#032216] font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
-          CETAK EXCEL (.XLS)
+          EXCEL (.XLS)
+        </button>
+
+        <button type="button" onclick="exportExpiredPdf()"
+          class="py-3 px-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.99] text-white font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          PDF (.PDF)
         </button>
 
         <button type="button" onclick="sendExpiredWhatsApp()"
-          class="py-3 px-3 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] active:scale-[0.99] text-[#032216] font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          class="py-3 px-2 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] active:scale-[0.99] text-[#032216] font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
           </svg>
-          KIRIM WA (REKAP)
+          KIRIM WA
         </button>
       </div>
 
@@ -199,100 +227,87 @@
       <div id="expiredListContainer" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 2: TAMBAH DATA ==================== -->
-    <section id="tabAdd" class="hidden">
-      <div class="bg-[#111827] border-2 border-[#334155] rounded-2xl p-4 space-y-3.5">
-        <div class="border-b border-[#1E293B] pb-2.5">
-          <h2 class="text-base font-black text-[#0EA5E9] tracking-wide uppercase">Input Data Parasut Baru</h2>
-          <p class="text-xs text-[#94A3B8] mt-0.5">Kolom otomatis menyesuaikan struktur Google Sheet aktif.</p>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-extrabold text-[#94A3B8] uppercase mb-1">Satuan Jajaran</label>
-          <select id="addSatuanSelect" class="w-full bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none"></select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-extrabold text-[#94A3B8] uppercase mb-1">Jenis Chute</label>
-          <input type="text" id="addJenisInput" placeholder="Contoh: SABRE 135 / M-9 / MACH III"
-            class="w-full bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-extrabold text-[#94A3B8] uppercase mb-1">Tahun Expired / Retest</label>
-          <select id="addExpiredSelect" class="w-full bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none"></select>
-        </div>
-
-        <!-- Kolom Dinamis dari Struktur Sheet -->
-        <div id="dynamicAddFields" class="space-y-3"></div>
-
-        <button type="button" onclick="submitAdd()"
-          class="w-full py-3.5 rounded-xl bg-[#10B981] hover:bg-[#059669] active:scale-[0.99] text-[#032216] font-black text-sm tracking-wider uppercase shadow-lg transition">
-          SIMPAN DATA PARASUT
-        </button>
-      </div>
-    </section>
-
     <!-- ==================== TAB 3: REKAP & SYNC ==================== -->
     <section id="tabRekap" class="hidden space-y-3.5">
-      <!-- Statistik Besar -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-[#111827] border-2 border-[#334155] rounded-2xl p-3 text-center">
-          <div id="statTotal" class="text-2xl sm:text-3xl font-black text-white">0</div>
-          <div class="text-[11px] font-extrabold text-[#94A3B8] mt-0.5">TOTAL UNIT</div>
+      <!-- Header Rekapan Keseluruhan -->
+      <div class="bg-[#111827] border-2 border-[#0EA5E9]/50 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-[#1E293B] pb-2.5">
+          <div>
+            <h2 class="text-base font-black text-[#0EA5E9] tracking-wide uppercase">Rekapan Keseluruhan Parasut</h2>
+            <p class="text-xs text-[#94A3B8] mt-0.5">Akumulasi seluruh satuan jajaran KORPASGAT.</p>
+          </div>
+          <span id="statSatuanBadge" class="px-2.5 py-1 rounded-lg text-xs font-black bg-[#0EA5E9]/20 text-[#0EA5E9] border border-[#0EA5E9]/40">
+            0 SATUAN
+          </span>
         </div>
-        <div class="bg-[#111827] border-2 border-[#10B981]/50 rounded-2xl p-3 text-center">
-          <div id="statS" class="text-2xl sm:text-3xl font-black text-[#10B981]">0</div>
-          <div class="text-[11px] font-extrabold text-[#10B981] mt-0.5">KONDISI S</div>
+
+        <!-- Statistik Besar Keseluruhan -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-[#090D16] border border-[#334155] rounded-xl p-3 text-center">
+            <div id="statTotal" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] font-extrabold text-[#94A3B8] mt-0.5">TOTAL UNIT</div>
+          </div>
+          <div class="bg-[#090D16] border border-[#10B981]/50 rounded-xl p-3 text-center">
+            <div id="statS" class="text-2xl font-black text-[#10B981]">0</div>
+            <div class="text-[10px] font-extrabold text-[#10B981] mt-0.5">KONDISI S</div>
+          </div>
+          <div class="bg-[#090D16] border border-[#EF4444]/50 rounded-xl p-3 text-center">
+            <div id="statUS" class="text-2xl font-black text-[#EF4444]">0</div>
+            <div class="text-[10px] font-extrabold text-[#EF4444] mt-0.5">KONDISI US</div>
+          </div>
+          <div class="bg-[#090D16] border border-amber-500/50 rounded-xl p-3 text-center">
+            <div id="statExp" class="text-2xl font-black text-amber-400">0</div>
+            <div class="text-[10px] font-extrabold text-amber-400 mt-0.5">TOTAL EXP</div>
+          </div>
         </div>
-        <div class="bg-[#111827] border-2 border-[#EF4444]/50 rounded-2xl p-3 text-center">
-          <div id="statUS" class="text-2xl sm:text-3xl font-black text-[#EF4444]">0</div>
-          <div class="text-[11px] font-extrabold text-[#EF4444] mt-0.5">KONDISI US</div>
+
+        <!-- Rincian Expired Keseluruhan Per Tahun -->
+        <div id="rekapGlobalExpYears" class="bg-[#090D16] border border-[#1E293B] rounded-xl p-3"></div>
+
+        <!-- Tombol Cetak Excel, PDF & Kirim WA Rekap Keseluruhan -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="exportRekapExcel()"
+            class="py-3 px-2 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] active:scale-[0.99] text-[#04131E] font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 shadow-md transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            EXCEL (.XLS)
+          </button>
+
+          <button type="button" onclick="exportRekapPdf()"
+            class="py-3 px-2 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.99] text-white font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 shadow-md transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+            PDF (.PDF)
+          </button>
+
+          <button type="button" onclick="sendRekapWhatsApp()"
+            class="py-3 px-2 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] active:scale-[0.99] text-[#032216] font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1 shadow-md transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            KIRIM WA
+          </button>
         </div>
       </div>
 
-      <!-- Rekap Per Jenis Chute -->
+      <!-- Rekap Keseluruhan Per Jenis Chute -->
       <div class="bg-[#111827] border-2 border-[#334155] rounded-2xl p-4">
-        <h3 class="text-xs font-black text-[#0EA5E9] uppercase tracking-wider mb-2.5">Rekap Per Jenis Chute</h3>
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-black text-[#0EA5E9] uppercase tracking-wider">Rekap Keseluruhan Per Jenis Chute</h3>
+          <span id="rekapJenisCountBadge" class="text-[11px] font-bold text-[#94A3B8]">0 Jenis</span>
+        </div>
         <div id="rekapJenisList" class="divide-y divide-[#1E293B]"></div>
       </div>
 
-      <!-- Tombol Cetak Excel & Kirim WA Rekap Keseluruhan & Per Satuan -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="exportRekapExcel()"
-          class="py-3 px-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] active:scale-[0.99] text-[#04131E] font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          CETAK EXCEL (.XLS)
-        </button>
-
-        <button type="button" onclick="sendRekapWhatsApp()"
-          class="py-3 px-3 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] active:scale-[0.99] text-[#032216] font-black text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-          </svg>
-          KIRIM WA (REKAP)
-        </button>
-      </div>
-
-      <!-- Simulasi Kolom Dinamis (Untuk Tes Langsung di Preview) -->
-      <div class="bg-[#111827] border-2 border-[#334155] rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black text-amber-400 uppercase tracking-wider">Uji Deteksi Kolom Baru</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">OTOMATIS</span>
+      <!-- Rekap Keseluruhan Per Satuan Jajaran -->
+      <div class="bg-[#111827] border-2 border-[#334155] rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-black text-emerald-400 uppercase tracking-wider">Rekap Keseluruhan Per Satuan</h3>
+          <span id="rekapSatuanCountBadge" class="text-[11px] font-bold text-[#94A3B8]">0 Satuan</span>
         </div>
-        <p class="text-xs text-[#94A3B8] leading-relaxed">
-          Saat terhubung ke Google Sheet, penambahan kolom baru langsung terbaca otomatis. Anda juga dapat mensimulasikannya langsung di sini:
-        </p>
-        <div class="flex gap-2">
-          <input type="text" id="simColName" placeholder="Nama kolom baru (misal: TGL INSPEKSI)"
-            class="flex-1 bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none" />
-          <button type="button" onclick="simulateNewColumn()"
-            class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0B1120] font-black text-xs whitespace-nowrap transition">
-            + Kolom Baru
-          </button>
-        </div>
+        <div id="rekapSatuanList" class="space-y-2.5"></div>
       </div>
 
       <!-- Koneksi Live 2-Arah Google Sheet -->
@@ -364,9 +379,9 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION (4 TAB UTAMA) -->
+  <!-- BOTTOM NAVIGATION (3 TAB UTAMA) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0F172A] border-t-2 border-[#1E293B] h-16">
-    <div class="max-w-2xl mx-auto grid grid-cols-4 h-full">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 h-full">
       <button type="button" onclick="switchTab('tabData', this)"
         class="nav-btn active flex flex-col items-center justify-center gap-1 text-[10px] sm:text-[11px] font-black text-[#0EA5E9] bg-[#0EA5E9]/10 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -381,14 +396,6 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
         </svg>
         EXPIRED / THN
-      </button>
-
-      <button type="button" onclick="switchTab('tabAdd', this)"
-        class="nav-btn flex flex-col items-center justify-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-[#94A3B8] hover:text-white transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-        </svg>
-        TAMBAH DATA
       </button>
 
       <button type="button" onclick="switchTab('tabRekap', this)"
@@ -629,7 +636,7 @@
     }
 
     function switchTab(tabId, btnEl) {
-      ["tabData", "tabExpired", "tabAdd", "tabRekap"].forEach(id => {
+      ["tabData", "tabExpired", "tabRekap"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add("hidden");
       });
@@ -869,7 +876,7 @@
     }
 
     // =========================================================================
-    // 5. RENDER DINAMIS (KOLOM, DAFTAR KARTU, FORM, & REKAP)
+    // 5. RENDER DINAMIS (KOLOM, DAFTAR KARTU, FORM, & REKAP KESELURUHAN)
     // =========================================================================
     function applyPayload(data) {
       appState.columns = (data.columns && data.columns.length) ? data.columns : JSON.parse(JSON.stringify(DEFAULT_COLUMNS));
@@ -905,17 +912,12 @@
         if (appState.satuanList.includes(prevExpUnit)) expUnitFilter.value = prevExpUnit;
       }
 
-      // Update Select Satuan di Tab Tambah
-      const addSatuan = document.getElementById("addSatuanSelect");
-      addSatuan.innerHTML = appState.satuanList.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
-
       // Update Select Tahun Expired (dari kolom sheet atau default 2023-2036)
       const sheetExpCols = appState.columns.filter(c => c.isExpiredYear);
       const years = sheetExpCols.length ? sheetExpCols.map(c => c.year) : EXPIRED_YEARS;
       const expOptions = `<option value="">-- Pilih Tahun Expired --</option>` +
         years.map(y => `<option value="${y}">EXPIRED ${y}</option>`).join("");
 
-      document.getElementById("addExpiredSelect").innerHTML = expOptions;
       document.getElementById("editExpiredSelect").innerHTML = expOptions;
 
       buildDynamicForms();
@@ -925,16 +927,6 @@
     }
 
     function buildDynamicForms() {
-      // Ambil semua kolom non-expired (termasuk kolom tambahan baru yang dideteksi dari sheet!)
-      const addCols = appState.columns.filter(c => !c.isExpiredYear && c.key !== "col_4");
-      document.getElementById("dynamicAddFields").innerHTML = addCols.map(c => `
-        <div>
-          <label class="block text-[11px] font-extrabold text-[#94A3B8] uppercase mb-1">${escapeHtml(c.label)}</label>
-          <input type="text" data-add-col="${c.key}" placeholder="Isi ${escapeHtml(c.label)}..."
-            class="w-full bg-[#090D16] border border-[#334155] focus:border-[#0EA5E9] rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
-        </div>
-      `).join("");
-
       const editCols = appState.columns.filter(c => !c.isExpiredYear);
       document.getElementById("dynamicEditFields").innerHTML = editCols.map(c => `
         <div>
@@ -945,21 +937,15 @@
       `).join("");
     }
 
-    function renderList() {
+    function getFilteredDataItems() {
       const query = document.getElementById("searchInput").value.toLowerCase().trim();
       const selectedUnit = document.getElementById("unitFilter").value;
 
-      let countAll = 0, countS = 0, countUS = 0;
-
-      const filtered = appState.items.filter(item => {
+      return appState.items.filter(item => {
         if (selectedUnit && item.satuan !== selectedUnit) return false;
 
         const isS = String(item.cells.col_11 || "").trim() !== "";
         const isUS = String(item.cells.col_12 || "").trim() !== "";
-
-        countAll++;
-        if (isS) countS++;
-        if (isUS) countUS++;
 
         if (appState.statusFilter === "S" && !isS) return false;
         if (appState.statusFilter === "US" && !isUS) return false;
@@ -973,6 +959,22 @@
         }
         return true;
       });
+    }
+
+    function renderList() {
+      const selectedUnit = document.getElementById("unitFilter").value;
+
+      let countAll = 0, countS = 0, countUS = 0;
+      appState.items.forEach(item => {
+        if (selectedUnit && item.satuan !== selectedUnit) return;
+        const isS = String(item.cells.col_11 || "").trim() !== "";
+        const isUS = String(item.cells.col_12 || "").trim() !== "";
+        countAll++;
+        if (isS) countS++;
+        if (isUS) countUS++;
+      });
+
+      const filtered = getFilteredDataItems();
 
       document.getElementById("cntAll").textContent = countAll;
       document.getElementById("cntS").textContent = countS;
@@ -1038,44 +1040,177 @@
       }).join("");
     }
 
-    function renderRekap() {
-      let totalS = 0, totalUS = 0;
-      const summaryByType = {};
-
-      appState.items.forEach(item => {
-        const isS = String(item.cells.col_11 || "").trim() !== "";
-        const isUS = String(item.cells.col_12 || "").trim() !== "";
-        if (isS) totalS++;
-        if (isUS) totalUS++;
-
-        const jenis = (item.jenisChute || item.cells.col_4 || "LAINNYA").toUpperCase();
-        if (!summaryByType[jenis]) summaryByType[jenis] = { s: 0, us: 0, total: 0 };
-        summaryByType[jenis].total++;
-        if (isS) summaryByType[jenis].s++;
-        if (isUS) summaryByType[jenis].us++;
-      });
-
-      document.getElementById("statTotal").textContent = appState.items.length;
-      document.getElementById("statS").textContent = totalS;
-      document.getElementById("statUS").textContent = totalUS;
-
-      const listEl = document.getElementById("rekapJenisList");
-      const keys = Object.keys(summaryByType);
-      if (keys.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-[#94A3B8] py-2">Belum ada data.</p>`;
+    function exportDataPdf() {
+      const items = getFilteredDataItems();
+      if (items.length === 0) {
+        showToast("Tidak ada data parasut untuk dicetak PDF!", "error");
         return;
       }
 
-      listEl.innerHTML = keys.map(k => `
-        <div class="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-          <span class="font-extrabold text-white">${escapeHtml(k)}</span>
-          <div class="flex items-center gap-3 font-black">
-            <span class="text-[#10B981]">S: ${summaryByType[k].s}</span>
-            <span class="text-[#EF4444]">US: ${summaryByType[k].us}</span>
-            <span class="text-[#0EA5E9]">JML: ${summaryByType[k].total}</span>
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Library PDF sedang dimuat, silakan coba lagi!", "error");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const selectedUnit = document.getElementById("unitFilter").value || "SEMUA SATUAN JAJARAN";
+      const statusLabel = appState.statusFilter === "ALL" ? "SEMUA KONDISI" : `KONDISI ${appState.statusFilter}`;
+      const dateStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+
+      let totalS = 0, totalUS = 0;
+      const bodyRows = items.map((it, idx) => {
+        const isS = String(it.cells.col_11 || "").trim() !== "";
+        const isUS = String(it.cells.col_12 || "").trim() !== "";
+        if (isS) totalS++;
+        if (isUS) totalUS++;
+        const kondisi = isUS ? "US" : (isS ? "S" : "-");
+
+        return [
+          idx + 1,
+          it.satuan || "-",
+          it.jenisChute || it.cells.col_4 || "-",
+          it.cells.col_5 || "-",
+          it.cells.col_6 || "-",
+          it.cells.col_7 || "-",
+          it.cells.col_9 || "-",
+          it.cells.col_10 || "0",
+          kondisi,
+          it.expiredYear || "-",
+          it.cells.col_27 || "-"
+        ];
+      });
+
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text("DATA USIA & KONDISI PARASUT — KORPASGAT", 14, 14);
+
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Satuan: ${selectedUnit}  |  Status: ${statusLabel}  |  Total: ${items.length} Unit (S: ${totalS}, US: ${totalUS})  |  Cetak: ${dateStr}`, 14, 20);
+
+      doc.autoTable({
+        startY: 24,
+        head: [["NO", "SATUAN", "JENIS CHUTE", "SN UTAMA", "SN CADANGAN", "NO PACK", "THN BUAT", "LONCAT", "KONDISI", "EXPIRED", "KETERANGAN"]],
+        body: bodyRows,
+        styles: { fontSize: 7.5, cellPadding: 2, overflow: "linebreak" },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { halign: "center", cellWidth: 10 },
+          6: { halign: "center", cellWidth: 16 },
+          7: { halign: "center", cellWidth: 15 },
+          8: { halign: "center", cellWidth: 16, fontStyle: "bold" },
+          9: { halign: "center", cellWidth: 16, fontStyle: "bold" }
+        }
+      });
+
+      doc.save(`DATA_CHUTE_KORPASGAT_${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast("File PDF Data Chute berhasil diunduh!");
+    }
+
+    function renderRekap() {
+      const { bySatuan, byTipeGlobal, globalExpByYear, grandTotal, grandS, grandUS, grandExp } = buildRekapSummaryData();
+      const satuanKeys = Object.keys(bySatuan);
+      const tipeKeys = Object.keys(byTipeGlobal).sort();
+      const currentYear = new Date().getFullYear();
+
+      // 1. Kartu Statistik Utama
+      document.getElementById("statSatuanBadge").textContent = `${satuanKeys.length} SATUAN`;
+      document.getElementById("statTotal").textContent = grandTotal;
+      document.getElementById("statS").textContent = grandS;
+      document.getElementById("statUS").textContent = grandUS;
+      document.getElementById("statExp").textContent = grandExp;
+
+      // 2. Rincian Expired Keseluruhan Per Tahun
+      const expYearsEl = document.getElementById("rekapGlobalExpYears");
+      const sortedYears = Object.keys(globalExpByYear).sort();
+      if (sortedYears.length === 0) {
+        expYearsEl.innerHTML = `<div class="text-xs text-[#94A3B8]">Belum ada data tahun expired tercatat.</div>`;
+      } else {
+        expYearsEl.innerHTML = `
+          <div class="text-[11px] font-black text-amber-400 uppercase tracking-wider mb-2">Rincian Expired Keseluruhan Per Tahun</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${sortedYears.map(yr => `
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                ${escapeHtml(yr)}: <strong class="text-white">${globalExpByYear[yr]}</strong> unit
+              </span>
+            `).join("")}
           </div>
-        </div>
-      `).join("");
+        `;
+      }
+
+      // 3. Rekap Keseluruhan Per Jenis Chute (hanya tampilkan ket EXP jika tahun <= tahun sekarang)
+      const listEl = document.getElementById("rekapJenisList");
+      document.getElementById("rekapJenisCountBadge").textContent = `${tipeKeys.length} Jenis`;
+      if (tipeKeys.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-[#94A3B8] py-2">Belum ada data.</p>`;
+      } else {
+        listEl.innerHTML = tipeKeys.map(k => {
+          const td = byTipeGlobal[k];
+          const validExpYears = Object.keys(td.expYears)
+            .filter(yr => Number(yr) <= currentYear)
+            .sort();
+          const validExpCount = validExpYears.reduce((sum, yr) => sum + td.expYears[yr], 0);
+          const expDetail = validExpYears.map(yr => `${yr} (${td.expYears[yr]})`).join(", ");
+
+          return `
+            <div class="py-2.5 space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-extrabold text-white">${escapeHtml(k)}</span>
+                <div class="flex items-center gap-2.5 font-black">
+                  <span class="text-[#10B981]">S: ${td.s}</span>
+                  <span class="text-[#EF4444]">US: ${td.us}</span>
+                  ${validExpCount > 0 ? `<span class="text-amber-400">EXP: ${validExpCount}</span>` : ""}
+                  <span class="text-[#0EA5E9]">JML: ${td.total}</span>
+                </div>
+              </div>
+              ${expDetail ? `<div class="text-[11px] text-[#94A3B8]">Tahun Exp: <span class="text-amber-300 font-semibold">${escapeHtml(expDetail)}</span></div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 4. Rekap Keseluruhan Per Satuan Jajaran (keterangan expired & tahun exp dimunculkan di dalam ket masing-masing jenis parasut jika <= tahun sekarang)
+      const satuanListEl = document.getElementById("rekapSatuanList");
+      document.getElementById("rekapSatuanCountBadge").textContent = `${satuanKeys.length} Satuan`;
+      if (satuanKeys.length === 0) {
+        satuanListEl.innerHTML = `<p class="text-xs text-[#94A3B8] py-2">Belum ada data satuan.</p>`;
+      } else {
+        satuanListEl.innerHTML = satuanKeys.map((u, idx) => {
+          const d = bySatuan[u];
+          const validSatuanExpCount = Object.keys(d.expYears)
+            .filter(yr => Number(yr) <= currentYear)
+            .reduce((sum, yr) => sum + d.expYears[yr], 0);
+
+          const typesArr = Object.keys(d.types).sort().map(t => {
+            const td = d.types[t];
+            const validTypeExpYears = Object.keys(td.expYears)
+              .filter(yr => Number(yr) <= currentYear)
+              .sort();
+            const expPart = validTypeExpYears.length > 0
+              ? `, <span class="text-amber-400 font-bold">Exp: ${validTypeExpYears.map(yr => `${yr} (${td.expYears[yr]})`).join(", ")}</span>`
+              : "";
+            return `${escapeHtml(t)}: <strong class="text-white">${td.total}</strong> (S:${td.s}, US:${td.us}${expPart})`;
+          });
+          return `
+            <div class="bg-[#090D16] border border-[#1E293B] rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-black text-white">${idx + 1}. ${escapeHtml(u)}</span>
+                <span class="px-2 py-0.5 rounded bg-[#0EA5E9]/20 text-[#0EA5E9] text-xs font-black shrink-0">${d.total} UNIT</span>
+              </div>
+              <div class="flex flex-wrap gap-3 text-xs font-extrabold">
+                <span class="text-[#10B981]">Kondisi S: ${d.s}</span>
+                <span class="text-[#EF4444]">Kondisi US: ${d.us}</span>
+                ${validSatuanExpCount > 0 ? `<span class="text-amber-400">Expired: ${validSatuanExpCount}</span>` : ""}
+              </div>
+              <div class="text-[11px] text-[#94A3B8] leading-relaxed pt-1 border-t border-[#1E293B]">
+                ${typesArr.join(" • ")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
     }
 
     function buildRekapSummaryData() {
@@ -1143,14 +1278,26 @@
 
       const { bySatuan, globalExpByYear, grandTotal, grandS, grandUS, grandExp } = buildRekapSummaryData();
       const satuanKeys = Object.keys(bySatuan);
+      const currentYear = new Date().getFullYear();
 
       const satuanRowsHtml = satuanKeys.map((u, idx) => {
         const d = bySatuan[u];
+        const validSatuanExpYears = Object.keys(d.expYears)
+          .filter(y => Number(y) <= currentYear)
+          .sort();
+        const validSatuanExpCount = validSatuanExpYears.reduce((sum, y) => sum + d.expYears[y], 0);
+        const expYearDetail = validSatuanExpYears.map(y => `${y}: ${d.expYears[y]}`).join(", ") || "-";
+
         const jenisSummary = Object.keys(d.types).sort().map(t => {
           const td = d.types[t];
-          return `${escapeHtml(t)} (${td.total} unit: S=${td.s}, US=${td.us}, Exp=${td.exp})`;
+          const validTypeExpYears = Object.keys(td.expYears)
+            .filter(y => Number(y) <= currentYear)
+            .sort();
+          const expDetailPart = validTypeExpYears.length > 0
+            ? `, Exp: ${validTypeExpYears.map(y => `${y} (${td.expYears[y]})`).join(", ")}`
+            : "";
+          return `${escapeHtml(t)} (${td.total} unit: S=${td.s}, US=${td.us}${expDetailPart})`;
         }).join("; ");
-        const expYearDetail = Object.keys(d.expYears).sort().map(y => `${y}: ${d.expYears[y]}`).join(", ") || "-";
 
         return `
           <tr>
@@ -1160,7 +1307,7 @@
             <td style="text-align:center;font-weight:bold;">${d.total}</td>
             <td style="text-align:center;color:#047857;font-weight:bold;">${d.s}</td>
             <td style="text-align:center;color:#B91C1C;font-weight:bold;">${d.us}</td>
-            <td style="text-align:center;color:#B45309;font-weight:bold;">${d.exp}</td>
+            <td style="text-align:center;color:#B45309;font-weight:bold;">${validSatuanExpCount > 0 ? validSatuanExpCount : "-"}</td>
             <td>${escapeHtml(expYearDetail)}</td>
           </tr>
         `;
@@ -1172,7 +1319,7 @@
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
         <head><meta charset="utf-8" /></head>
         <body>
-          <h3>REKAPITULASI DATA PARASUT — KORPASGAT</h3>
+          <h3>REKAPITULASI KESELURUHAN DATA PARASUT — KORPASGAT</h3>
           <p><strong>Tanggal Cetak:</strong> ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
 
           <h4>1. JUMLAH TOTAL KESELURUHAN PARASUT</h4>
@@ -1233,11 +1380,121 @@
       const blob = new Blob(["\ufeff", htmlDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `REKAP_PARASUT_KORPASGAT_${new Date().toISOString().slice(0, 10)}.xls`;
+      link.download = `REKAP_KESELURUHAN_PARASUT_KORPASGAT_${new Date().toISOString().slice(0, 10)}.xls`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast("File Excel Rekap berhasil diunduh!");
+      showToast("File Excel Rekap Keseluruhan berhasil diunduh!");
+    }
+
+    function exportRekapPdf() {
+      if (appState.items.length === 0) {
+        showToast("Tidak ada data rekap untuk dicetak PDF!", "error");
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Library PDF sedang dimuat, silakan coba lagi!", "error");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const { bySatuan, byTipeGlobal, globalExpByYear, grandTotal, grandS, grandUS, grandExp } = buildRekapSummaryData();
+      const satuanKeys = Object.keys(bySatuan);
+      const tipeKeys = Object.keys(byTipeGlobal).sort();
+      const currentYear = new Date().getFullYear();
+      const dateStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text("REKAPITULASI KESELURUHAN DATA PARASUT — KORPASGAT", 14, 14);
+
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Tanggal Cetak: ${dateStr}`, 14, 20);
+
+      const globalExpDetail = Object.keys(globalExpByYear).sort().map(y => `${y}: ${globalExpByYear[y]} unit`).join(", ") || "-";
+
+      // Tabel 1: Ringkasan Keseluruhan
+      doc.autoTable({
+        startY: 24,
+        head: [["TOTAL SATUAN", "TOTAL PARASUT", "KONDISI S (SIAP)", "KONDISI US (RUSAK)", "TOTAL EXPIRED", "RINCIAN EXPIRED PER TAHUN"]],
+        body: [[satuanKeys.length, grandTotal, grandS, grandUS, grandExp, globalExpDetail]],
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" },
+        columnStyles: {
+          0: { halign: "center", fontStyle: "bold" },
+          1: { halign: "center", fontStyle: "bold" },
+          2: { halign: "center", fontStyle: "bold", textColor: [4, 120, 87] },
+          3: { halign: "center", fontStyle: "bold", textColor: [185, 28, 28] },
+          4: { halign: "center", fontStyle: "bold", textColor: [180, 83, 9] }
+        }
+      });
+
+      // Tabel 2: Rekap Per Jenis Chute
+      const jenisRows = tipeKeys.map((k, idx) => {
+        const td = byTipeGlobal[k];
+        const validExpYears = Object.keys(td.expYears).filter(yr => Number(yr) <= currentYear).sort();
+        const validExpCount = validExpYears.reduce((sum, yr) => sum + td.expYears[yr], 0);
+        const expDetail = validExpYears.map(yr => `${yr} (${td.expYears[yr]})`).join(", ") || "-";
+        return [idx + 1, k, td.total, td.s, td.us, validExpCount > 0 ? validExpCount : "-", expDetail];
+      });
+
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 6,
+        head: [["NO", "JENIS CHUTE", "JML UNIT", "KONDISI S", "KONDISI US", "EXP (<= THN INI)", "RINCIAN TAHUN EXP"]],
+        body: jenisRows,
+        styles: { fontSize: 7.5, cellPadding: 2 },
+        headStyles: { fillColor: [14, 116, 144], textColor: [255, 255, 255], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { halign: "center", cellWidth: 10 },
+          2: { halign: "center", fontStyle: "bold", cellWidth: 20 },
+          3: { halign: "center", cellWidth: 20 },
+          4: { halign: "center", cellWidth: 20 },
+          5: { halign: "center", cellWidth: 26 }
+        }
+      });
+
+      // Tabel 3: Rekap Per Satuan Jajaran
+      const satuanRows = satuanKeys.map((u, idx) => {
+        const d = bySatuan[u];
+        const validSatuanExpCount = Object.keys(d.expYears)
+          .filter(y => Number(y) <= currentYear)
+          .reduce((sum, y) => sum + d.expYears[y], 0);
+
+        const jenisSummary = Object.keys(d.types).sort().map(t => {
+          const td = d.types[t];
+          const validTypeExpYears = Object.keys(td.expYears).filter(y => Number(y) <= currentYear).sort();
+          const expDetailPart = validTypeExpYears.length > 0
+            ? `, Exp: ${validTypeExpYears.map(y => `${y} (${td.expYears[y]})`).join(", ")}`
+            : "";
+          return `${t}: ${td.total} (S:${td.s}, US:${td.us}${expDetailPart})`;
+        }).join(" • ");
+
+        return [idx + 1, u, jenisSummary, d.total, d.s, d.us, validSatuanExpCount > 0 ? validSatuanExpCount : "-"];
+      });
+
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 6,
+        head: [["NO", "SATUAN JAJARAN", "RINCIAN JENIS PARASUT & EXPIRED", "JML", "S", "US", "EXP"]],
+        body: satuanRows,
+        styles: { fontSize: 7.5, cellPadding: 2, overflow: "linebreak" },
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { halign: "center", cellWidth: 10 },
+          1: { fontStyle: "bold", cellWidth: 48 },
+          3: { halign: "center", fontStyle: "bold", cellWidth: 14 },
+          4: { halign: "center", cellWidth: 14 },
+          5: { halign: "center", cellWidth: 14 },
+          6: { halign: "center", cellWidth: 14 }
+        }
+      });
+
+      doc.save(`REKAP_KESELURUHAN_PARASUT_KORPASGAT_${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast("File PDF Rekap Keseluruhan berhasil diunduh!");
     }
 
     function sendRekapWhatsApp() {
@@ -1250,9 +1507,10 @@
       const satuanKeys = Object.keys(bySatuan);
       const globalTipeKeys = Object.keys(byTipeGlobal).sort();
       const sortedGlobalYears = Object.keys(globalExpByYear).sort();
+      const currentYear = new Date().getFullYear();
 
       const lines = [
-        `*REKAPITULASI DATA PARASUT — KORPASGAT*`,
+        `*REKAPITULASI KESELURUHAN DATA PARASUT — KORPASGAT*`,
         `Tanggal : *${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}*`,
         `========================================`,
         ``,
@@ -1273,14 +1531,22 @@
 
       lines.push(``);
       lines.push(`========================================`);
-      lines.push(`*2. RINCIAN PER NAMA PARASUT (S, US, & EXPIRED PER TAHUN)*`);
+      lines.push(`*2. RINCIAN PER NAMA PARASUT*`);
 
       globalTipeKeys.forEach((t, idx) => {
         const td = byTipeGlobal[t];
-        const expYearsArr = Object.keys(td.expYears).sort().map(yr => `Thn ${yr}: *${td.expYears[yr]}*`);
-        const expStr = expYearsArr.length > 0 ? expYearsArr.join(", ") : "-";
+        const validExpYears = Object.keys(td.expYears)
+          .filter(yr => Number(yr) <= currentYear)
+          .sort();
+        const validExpCount = validExpYears.reduce((sum, yr) => sum + td.expYears[yr], 0);
+        const expYearsArr = validExpYears.map(yr => `Thn ${yr}: *${td.expYears[yr]}*`);
+
         lines.push(`${idx + 1}. *${t}* — Total: *${td.total} unit*`);
-        lines.push(`   • S: *${td.s}* | US: *${td.us}* | Exp: *${td.exp}* (${expStr})`);
+        if (validExpCount > 0) {
+          lines.push(`   • S: *${td.s}* | US: *${td.us}* | Exp: *${validExpCount}* (${expYearsArr.join(", ")})`);
+        } else {
+          lines.push(`   • S: *${td.s}* | US: *${td.us}*`);
+        }
       });
 
       lines.push(``);
@@ -1289,15 +1555,26 @@
 
       satuanKeys.forEach((u, idx) => {
         const d = bySatuan[u];
+        const validSatuanExpCount = Object.keys(d.expYears)
+          .filter(yr => Number(yr) <= currentYear)
+          .reduce((sum, yr) => sum + d.expYears[yr], 0);
+
         lines.push(``);
         lines.push(`${idx + 1}. *${u}*`);
-        lines.push(`   Total: *${d.total} unit* (S: *${d.s}* | US: *${d.us}* | Exp: *${d.exp}*)`);
+        if (validSatuanExpCount > 0) {
+          lines.push(`   Total: *${d.total} unit* (S: *${d.s}* | US: *${d.us}* | Exp: *${validSatuanExpCount}*)`);
+        } else {
+          lines.push(`   Total: *${d.total} unit* (S: *${d.s}* | US: *${d.us}*)`);
+        }
 
         const typeKeys = Object.keys(d.types).sort();
         typeKeys.forEach(t => {
           const td = d.types[t];
-          const expYearsArr = Object.keys(td.expYears).sort().map(yr => `${yr} (${td.expYears[yr]})`);
-          const expDetailStr = expYearsArr.length > 0 ? ` | Exp: ${expYearsArr.join(", ")}` : "";
+          const expYearsArr = Object.keys(td.expYears)
+            .filter(yr => Number(yr) <= currentYear)
+            .sort()
+            .map(yr => `${yr} (${td.expYears[yr]})`);
+          const expDetailStr = expYearsArr.length > 0 ? `, Exp: ${expYearsArr.join(", ")}` : "";
           lines.push(`   • *${t}* : *${td.total} unit* (S:${td.s}, US:${td.us}${expDetailStr})`);
         });
       });
@@ -1563,6 +1840,79 @@
       showToast("File Excel berhasil diunduh!");
     }
 
+    function exportExpiredPdf() {
+      const items = getFilteredExpiredItems();
+      if (items.length === 0) {
+        showToast("Tidak ada data expired untuk dicetak PDF!", "error");
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Library PDF sedang dimuat, silakan coba lagi!", "error");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const selectedUnit = (document.getElementById("expiredUnitFilter")?.value || "").trim() || "SEMUA SATUAN";
+      const yearLabel = appState.selectedExpiredYear === "ALL"
+        ? "SEMUA TAHUN"
+        : (appState.selectedExpiredYear === "NONE" ? "TANPA TAHUN" : appState.selectedExpiredYear);
+      const dateStr = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+
+      let totalS = 0, totalUS = 0;
+      const bodyRows = items.map((it, idx) => {
+        const isS = String(it.cells.col_11 || "").trim() !== "";
+        const isUS = String(it.cells.col_12 || "").trim() !== "";
+        if (isS) totalS++;
+        if (isUS) totalUS++;
+        const kondisi = isUS ? "US" : (isS ? "S" : "-");
+
+        return [
+          idx + 1,
+          it.satuan || "-",
+          it.jenisChute || it.cells.col_4 || "-",
+          it.cells.col_5 || "-",
+          it.cells.col_6 || "-",
+          it.cells.col_7 || "-",
+          it.cells.col_9 || "-",
+          it.cells.col_10 || "0",
+          kondisi,
+          it.expiredYear || "-",
+          it.cells.col_27 || "-"
+        ];
+      });
+
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text("DATA PARASUT EXPIRED PER TAHUN — KORPASGAT", 14, 14);
+
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Filter Tahun: ${yearLabel}  |  Satuan: ${selectedUnit}  |  Total: ${items.length} Unit (S: ${totalS}, US: ${totalUS})  |  Cetak: ${dateStr}`, 14, 20);
+
+      doc.autoTable({
+        startY: 24,
+        head: [["NO", "SATUAN JAJARAN", "JENIS CHUTE", "SN UTAMA", "SN CADANGAN", "NO PACK", "THN BUAT", "LONCAT", "KONDISI", "THN EXP", "KETERANGAN"]],
+        body: bodyRows,
+        foot: [["", "", "", "", "", "", "", "TOTAL", `S:${totalS} US:${totalUS}`, `${items.length} UNIT`, ""]],
+        styles: { fontSize: 7.5, cellPadding: 2, overflow: "linebreak" },
+        headStyles: { fillColor: [180, 83, 9], textColor: [255, 255, 255], fontStyle: "bold" },
+        footStyles: { fillColor: [226, 232, 240], textColor: [15, 23, 42], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { halign: "center", cellWidth: 10 },
+          6: { halign: "center", cellWidth: 16 },
+          7: { halign: "center", cellWidth: 15 },
+          8: { halign: "center", cellWidth: 16, fontStyle: "bold" },
+          9: { halign: "center", cellWidth: 16, fontStyle: "bold" }
+        }
+      });
+
+      doc.save(`EXPIRED_CHUTE_${yearLabel.replace(/\s+/g, "_")}.pdf`);
+      showToast("File PDF Data Expired berhasil diunduh!");
+    }
+
     function sendExpiredWhatsApp() {
       // Khusus hanya parasut yang memiliki tahun expired (tidak termasuk TANPA TAHUN)
       const items = getFilteredExpiredItems().filter(it => String(it.expiredYear || "").trim() !== "");
@@ -1677,46 +2027,7 @@
     }
 
     // =========================================================================
-    // 6. SIMULASI DETEKSI KOLOM BARU SECARA INSTAN
-    // =========================================================================
-    function simulateNewColumn() {
-      const input = document.getElementById("simColName");
-      const rawName = (input?.value || "").trim().toUpperCase();
-      if (!rawName) {
-        showToast("Masukkan nama kolom baru terlebih dahulu!", "error");
-        return;
-      }
-
-      const maxIdx = appState.columns.reduce((acc, c) => Math.max(acc, c.index), 27);
-      const nextIdx = maxIdx + 1;
-      const newCol = {
-        index: nextIdx,
-        key: "col_" + nextIdx,
-        label: rawName,
-        isExpiredYear: false
-      };
-
-      appState.columns.push(newCol);
-      appState.items.forEach(it => {
-        if (!it.cells[newCol.key]) it.cells[newCol.key] = "";
-      });
-
-      if (!appState.isRealData) {
-        saveLocalDemo({
-          satuanList: appState.satuanList,
-          columns: appState.columns,
-          items: appState.items
-        });
-      }
-
-      input.value = "";
-      buildDynamicForms();
-      renderList();
-      showToast(`Kolom "${rawName}" aktif di Form & Kartu Data!`);
-    }
-
-    // =========================================================================
-    // 7. CRUD: TAMBAH, EDIT, & HAPUS BARIS (2 ARAH LIVE DENGAN TEXT/PLAIN)
+    // 6. CRUD: EDIT & HAPUS BARIS (2 ARAH LIVE DENGAN TEXT/PLAIN)
     // =========================================================================
     function openEdit(rowNumber) {
       const item = appState.items.find(x => x.rowNumber === rowNumber);
@@ -1826,45 +2137,6 @@
       }
     }
 
-    async function submitAdd() {
-      const satuan = document.getElementById("addSatuanSelect").value;
-      const jenisChute = document.getElementById("addJenisInput").value.trim();
-      const expiredYear = document.getElementById("addExpiredSelect").value;
-
-      if (!jenisChute) {
-        showToast("Isi Jenis Chute terlebih dahulu!", "error");
-        return;
-      }
-
-      const values = { col_4: jenisChute };
-      document.querySelectorAll("[data-add-col]").forEach(inp => {
-        values[inp.getAttribute("data-add-col")] = inp.value.trim();
-        inp.value = "";
-      });
-      document.getElementById("addJenisInput").value = "";
-      document.getElementById("addExpiredSelect").value = "";
-
-      if (appState.isLiveConnected || appState.isRealData) {
-        await sendLivePost({ action: "add", satuan, jenisChute, values, expiredYear }, "Data baru ditambahkan ke Google Sheet!");
-      } else {
-        const nextRow = appState.items.reduce((m, x) => Math.max(m, x.rowNumber), 12) + 1;
-        appState.items.unshift({
-          rowNumber: nextRow,
-          satuan,
-          jenisChute,
-          expiredYear,
-          cells: values
-        });
-        saveLocalDemo({ satuanList: appState.satuanList, columns: appState.columns, items: appState.items });
-        renderList();
-        renderExpiredTab();
-        renderRekap();
-        showToast("Parasut baru ditambahkan ke data contoh!");
-      }
-
-      switchTab("tabData", document.querySelectorAll(".nav-btn")[0]);
-    }
-
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1874,7 +2146,7 @@
     }
 
     // =========================================================================
-    // 8. INISIALISASI SAAT HALAMAN DIBUKA
+    // 7. INISIALISASI SAAT HALAMAN DIBUKA
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       const activeUrl = getScriptUrl();
